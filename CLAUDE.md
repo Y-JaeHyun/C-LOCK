@@ -19,7 +19,7 @@ index.html          메인 메뉴 (doctype 포함. 아티팩트에도 이 파일
 backstage.html      Back Stage 테마 선택
 engine/             Back Stage 공용 엔진 (engine.js, engine.css, README.md = 테마 계약)
 w1/ … w7/           방 하나 = index.html + theme.js + assets/
-s90/                Stage 90 (index.html, s90.js 엔진, stage1~4.js 문제, assets/)
+s90/                Stage 90 (index.html, s90.js 엔진, stage1~5.js 문제, assets/)
 tools/              hash.mjs(정답 해시), kodict.py(국어사전 표제어 추출), words.py(단어 목록 생성)
 docs/               게임별 상세 문서
 ```

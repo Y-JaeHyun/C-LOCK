@@ -348,6 +348,42 @@ h1, h2, h3 { margin: 0; }
 .numgrid { display: inline-grid; gap: 4px; margin-top: 14px; font-family: var(--f-mono); font-size: clamp(22px, 6vw, 30px); text-align: left; }
 .numgrid p { margin: 0; white-space: pre; }
 @media (max-width: 420px) { .sc-row { grid-template-columns: 22px minmax(0, 1fr); } .sc-row input:not([type]) { grid-column: 2; } }
+/* 5단계 · 사다리, 숫자·한글 비대칭, 바다거북스프, 넓은 글자판 */
+.board.wide { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); width: min(640px, 100%); gap: 4px; }
+.board.wide button { font-size: clamp(14px, 4.2vw, 24px); border-radius: 8px; border-width: 1px; padding: 0; }
+#lq small { font-size: 14px; color: var(--muted); }
+.ladder { width: min(420px, 100%); margin: 10px auto 0; }
+.ladder svg { display: block; width: 100%; height: auto; }
+.ladder .lv { stroke: var(--line-2); stroke-width: 4; stroke-linecap: round; }
+.ladder .lp { fill: none; stroke: var(--gold); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ldraw 1.9s ease-in-out forwards; }
+@keyframes ldraw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .ladder .lp { animation-duration: .1s; } }
+.ladder .lt { cursor: pointer; } .ladder .lt circle { fill: var(--card-2); stroke: var(--cyan); stroke-width: 2; } .ladder .lt:hover circle { fill: var(--cyan); }
+.ladder text { fill: var(--text); font: 700 14px 'IBM Plex Sans KR', sans-serif; text-anchor: middle; dominant-baseline: middle; }
+.ladder .lo rect { fill: var(--bg-2); stroke: var(--line-2); } .ladder .lo.win rect { fill: rgba(79,224,138,.2); stroke: var(--ok); } .ladder .lo.lose rect { fill: rgba(255,90,82,.16); stroke: var(--bad); }
+.asym-cap { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 14px 0 4px; flex-wrap: wrap; }
+.asym-cap small { width: 100%; font-family: var(--f-mono); font-size: 12px; letter-spacing: .14em; color: var(--pink); }
+.asym-cap b { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line-2); font-size: 30px; }
+.asym-me { display: flex; justify-content: center; gap: 10px; margin: 10px 0 14px; }
+.asym-me span { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 12px; border: 2px dashed var(--line-2); font-size: 30px; font-weight: 700; color: var(--cyan); }
+.asym-me span.on { border-color: var(--cyan); }
+.asym-pad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: min(420px, 100%); margin: 0 auto; }
+.asym-pad .btn { padding: 0; font-size: 22px; min-height: 54px; } .asym-pad .wide { grid-column: 1 / -1; font-size: 16px; min-height: 44px; }
+.st .q.big { font-size: clamp(19px, 4.4vw, 24px); }
+.st-log { margin: 14px auto 10px; max-width: 620px; max-height: 260px; overflow-y: auto; text-align: left; border: 1px solid var(--line-2); border-radius: 12px; padding: 8px 12px; background: var(--bg-2); }
+.st-log p { margin: 6px 0; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 15px; }
+.st-log .ph { color: var(--muted); }
+.st-log .qn { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.st-log .qt { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.st-log b { padding: 1px 10px; border-radius: 999px; font-size: 14px; }
+.st-log .a-y { background: rgba(79,224,138,.18); color: var(--ok); } .st-log .a-n { background: rgba(255,90,82,.16); color: var(--bad); }
+.st-log .a-x { background: rgba(169,178,224,.15); color: var(--pass); } .st-log .a-u { background: rgba(255,201,74,.14); color: var(--gold); font-weight: 600; }
+.st-ex { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+.st-ex .chip { border: 1px dashed var(--line-2); background: none; color: var(--muted); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.st-final { margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--line-2); }
+.st-final .q small { font-size: 14px; color: var(--muted); }
+#stScore b { color: var(--gold); }
+.st-story { text-align: left; } .st-story small { display: block; color: var(--gold); font-weight: 700; margin-bottom: 4px; } .st-story p { margin: 6px 0; font-size: 15px; }
 </style>
 </head>
 <body>
@@ -370,6 +406,7 @@ h1, h2, h3 { margin: 0; }
 <script src="stage2.js"></script>
 <script src="stage3.js"></script>
 <script src="stage4.js"></script>
+<script src="stage5.js"></script>
 <script src="s90.js"></script>
 </body>
 </html>

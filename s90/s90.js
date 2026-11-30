@@ -17,7 +17,7 @@ const ITEMS = {
   mind:    { icon: '🟡', name: '마인드 스톤', from: 2, desc: 'Normal Stage 도전 이전에 사용을 선언하면, 성공 시 보상을 +1 Level 대신 +1 HP로 받습니다.' },
   power:   { icon: '🟣', name: '파워 스톤', from: 3, desc: '도전 시작 전 사용을 선언하면 해당 미션에 걸려 있는 제한 시간이 무제한이 됩니다. (제한 시간이 있는 Normal 미션만)' },
   time:    { icon: '🟢', name: '타임 스톤', from: 4, desc: '도전에 실패했을 경우 시간을 되돌려 동일한 문제로 재도전합니다. 실패 결과 화면에서 사용합니다. (스톤 1개 = 재도전 1번 · 보스 제외)' },
-  soul:    { icon: '🟠', name: '소울 스톤', from: 5, desc: '언제든 HP 1과 Level 2를 원하는 방향으로 교환합니다.' },
+  soul:    { icon: '🟠', name: '소울 스톤', from: 5, desc: '1 HP와 2 LEVEL을 언제든지 상호 교환합니다. 상단의 스톤을 눌러 방향을 고르세요. (스톤 1개 = 교환 1번)' },
   chronos: { icon: '⏳', name: '크로노스의 눈', from: 6, desc: 'Level 및 순위 2명을 확인합니다. 7단계 보스에 실패해도 아이템을 획득합니다.' },
   caesar:  { icon: '☀️', name: '카이사르의 달력', from: 7, desc: '특정 테마 도전 전에 사용 후 성공하면, 그 테마의 1~6단계 결과를 모두 패스로 바꿉니다.' },
 };
@@ -79,10 +79,16 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-item]'); if (!b) return;
   const k = b.dataset.item, it = ITEMS[k];
   const canDrink = k === 'potion' && S.items.potion > 0 && S.hp < HP_MAX && !S.out && view !== 'play' && view !== 'count';
+  const canSoul = k === 'soul' && S.items.soul > 0 && !S.out && view !== 'play' && view !== 'count';
   modal(`<h3>${it.icon} ${esc(it.name)} <small style="color:var(--gold)">× ${S.items[k]}</small></h3><p>${esc(it.desc)}</p>
     ${k === 'potion' && S.hp >= HP_MAX ? '<p class="hint">HP가 최대(5)라 지금은 쓸 수 없습니다.</p>' : ''}
-    <div class="btns">${canDrink ? '<button class="btn go" type="button" data-act="drink">지금 사용 (HP +1)</button>' : ''}<button class="btn ghost" type="button" data-act="close">닫기</button></div>`,
-  { drink: () => { S.items.potion--; heal(1, 'HP 물약 사용'); log('HP 물약 사용'); save(); hud(); toast('🧪 HP +1'); } });
+    ${canSoul ? `<p class="hint">지금 HP ${S.hp} · Level ${S.level > 0 ? '+' : ''}${S.level}</p>` : ''}
+    <div class="btns">${canDrink ? '<button class="btn go" type="button" data-act="drink">지금 사용 (HP +1)</button>' : ''}
+      ${canSoul ? `<button class="btn go" type="button" data-act="hp2lv" ${S.hp > 1 ? '' : 'disabled'}>HP 1 → Level +2</button><button class="btn go" type="button" data-act="lv2hp" ${S.hp < HP_MAX ? '' : 'disabled'}>Level 2 → HP +1</button>` : ''}
+      <button class="btn ghost" type="button" data-act="close">닫기</button></div>`,
+  { drink: () => { S.items.potion--; heal(1, 'HP 물약 사용'); log('HP 물약 사용'); save(); hud(); toast('🧪 HP +1'); },
+    hp2lv: () => { if (S.items.soul <= 0 || S.hp <= 1) return; S.items.soul--; hurt(1, '소울 스톤 (HP → Level)'); S.level += 2; log('소울 스톤: HP 1 → Level +2'); save(); hud(); toast('🟠 HP −1 · Level +2'); },
+    lv2hp: () => { if (S.items.soul <= 0 || S.hp >= HP_MAX) return; S.items.soul--; S.level -= 2; heal(1, '소울 스톤 (Level → HP)'); log('소울 스톤: Level 2 → HP +1'); save(); hud(); toast('🟠 Level −2 · HP +1'); } });
 });
 $('#rulesBtn').addEventListener('click', () => modal(`<h3>Stage 90 룰</h3>${rulesHTML()}<div class="btns"><button class="btn ghost" type="button" data-act="close">닫기</button></div>`));
 $('#homeLink').addEventListener('click', e => { e.preventDefault(); if (view === 'play' || view === 'count') return; go('home'); });
@@ -264,6 +270,9 @@ function preview(t, m) {
   switch (m.kind) {
     case 'roulette': return `<p class="q big">${wheels(m).map((w, i, a) => `${a.length > 1 ? `${i + 1}차 ` : ''}성공 ${w.win}칸 · 실패 ${w.lose}칸`).join(' → ')} 룰렛</p>`;
     case 'category': { const r = m.rounds[(S.cur && S.cur.pick) || 0]; return `<p class="q">캡틴이 외칠 주제</p><div class="cap-word"><b>${esc(r.topic)}</b></div><p class="q">아이엠 그라운드 ${esc(r.topic)} 단어 대기! → 서로 다른 ${esc(r.topic)} ${m.need}개</p>`; }
+    case 'ladder': return `<p class="q big">${m.n}명 사다리 · 성공 ${m.win}칸 · 실패 ${m.n - m.win}칸</p><p class="q">내 줄이 성공 칸에 닿으면 성공</p>`;
+    case 'asym': { const r = m.rounds[(S.cur && S.cur.pick) || 0]; return `<p class="q">캡틴이 보낼 4개</p><div class="asym-cap">${r.map(x => `<b>${esc(x)}</b>`).join('')}</div><p class="q">숫자는 한글로, 한글은 숫자로 · 같은 값 금지</p>`; }
+    case 'seaturtle': return `<p class="q big">${esc(m.situation)}</p>`;
     case 'searchchain': return `<p class="q">주제 ${m.topics.length}개 중 ${m.need}개로 끝말잇기</p><ul class="sc-topics">${m.topics.map(x => `<li>${esc(x.name)}</li>`).join('')}</ul>`;
     case 'typing': return `<div class="target">${esc(m.text)}</div>`;
     case 'chosung': return `<div class="cho">${esc(m.chosung)}</div>`;
@@ -314,6 +323,21 @@ SCREENS.play = t => {
     case 'category': { const r = m.rounds[(S.cur && S.cur.pick) || 0];
       return `${head}<div class="card qcard">${tag}<p class="q">캡틴: <b>“아이엠 그라운드 ${esc(r.topic)} 단어 대기!”</b></p><p class="hint" style="margin-top:0">${esc(r.topic)}에 속하는 서로 다른 단어 ${m.need}개를 하나씩 입력하세요 (Enter로 하나씩)</p>
       ${answerBox(`${r.topic} 단어 하나`, '말하기')}<div class="found" id="found"></div></div>`; }
+    case 'ladder': return `${head}<div class="card qcard">${tag}<p class="q" id="lq">내 줄을 고르세요 <small>(${m.n}명 · 성공 ${m.win}칸)</small></p>
+      <div class="ladder" id="ladder"></div><p class="hint">위쪽 번호를 누르면 사다리를 탑니다. 한 번만 탈 수 있어요.</p></div>`;
+    case 'asym': { const r = m.rounds[(S.cur && S.cur.pick) || 0];
+      return `${head}<div class="card qcard">${tag}<p class="q">캡틴이 보낸 4개를 <b>숫자↔한글</b>로 바꾸되 <b>다른 값</b>으로 말하세요</p>
+      <div class="asym-cap"><small>캡틴</small>${r.map(x => `<b>${esc(x)}</b>`).join('')}</div>
+      <div class="asym-me" id="asymMe">${r.map(() => '<span></span>').join('')}</div>
+      <div class="asym-pad" id="asymPad">${['1', '2', '3', '4', '5', '일', '이', '삼', '사', '오'].map(k => `<button class="btn" type="button" data-k="${k}">${k}</button>`).join('')}<button class="btn ghost wide" type="button" data-k="⌫">⌫ 지우기</button></div>
+      <p class="hint">4개를 누르면 바로 판정합니다. (1~5, 일~오만 사용)</p></div>`; }
+    case 'seaturtle': return `${head}<div class="card qcard st">${tag}<p class="q big">${esc(m.situation)}</p>
+      <div class="st-log" id="stLog" aria-live="polite"><p class="ph">예/아니오로 답할 수 있는 질문을 해 보세요.</p></div>
+      <form class="answer" id="sq" autocomplete="off"><input id="sqi" placeholder="예·아니오 질문" aria-label="질문" enterkeyhint="send"><button class="btn" type="submit">질문</button></form>
+      <div class="st-ex">${m.examples.map(x => `<button type="button" class="chip">${esc(x)}</button>`).join('')}</div>
+      <div class="st-final"><p class="q">전말 맞히기 <small>(한 줄로, 육하원칙을 떠올리며)</small></p>
+      <form class="answer" id="af" autocomplete="off"><input id="ans" placeholder="누가·언제·무엇을·왜·어떻게" aria-label="전말" enterkeyhint="done"><button class="btn go" type="submit">제출</button></form>
+      <p class="hint" id="stScore">핵심 ${m.parts.length}개 중 ${m.need}개 이상 맞히면 성공 · 몇 번이든 제출할 수 있어요.</p></div></div>`;
     case 'searchchain': return `${head}<div class="card qcard">${tag}<p class="q">주제 ${m.topics.length}개 중 <b>서로 다른 ${m.need}개</b>로 끝말잇기를 완성하세요</p>
       <ul class="sc-topics">${m.topics.map(x => `<li>${esc(x.name)}</li>`).join('')}</ul>
       <div class="sc-rows" id="scRows">${Array.from({ length: m.need }, (_, i) => `<div class="sc-row" data-i="${i}"><span class="sc-n">${i + 1}</span>
@@ -329,9 +353,9 @@ SCREENS.play = t => {
     case 'chosung': return `${head}<div class="card qcard">${tag}<p class="q">초성을 보고 단어를 만드세요</p><div class="cho">${esc(m.chosung)}</div>${answerBox('단어', '제출')}<p class="hint">한 번만 제출할 수 있습니다. ${esc(m.dict || '국어사전')}에 있는 단어만 정답입니다.</p></div>`;
     case 'order': return `${head}<div class="card qcard">${tag}${m.html}<div class="pick" id="pick">${m.items.map((x, i) => `<button type="button" data-i="${i}">${esc(x)}</button>`).join('')}</div>
       <div class="picked" id="picked"><span class="ph">순서대로 누르세요</span></div><div class="btns" style="justify-content:center"><button class="btn" type="button" id="oclr">다시 고르기</button><button class="btn go" type="button" id="osub" disabled>제출</button></div><p class="hint">한 번만 제출할 수 있습니다. 검색해도 됩니다.</p></div>`;
-    case 'board': return `${head}<div class="card qcard">${tag}<p class="q">글자판의 글자로 <b>세 글자 단어 ${m.need}개</b>를 만드세요</p>${boardHTML(m, false)}
-      ${answerBox('세 글자 단어', '내기')}<div class="btns" style="justify-content:center;margin-top:10px"><button class="btn ghost" type="button" id="bclr">지우기</button></div>
-      <div class="found" id="found"></div><p class="hint">글자를 눌러 고르거나 직접 입력하세요. ${esc(m.dict || '국어사전')}에 있는 단어만 인정됩니다.</p></div>`;
+    case 'board': return `${head}<div class="card qcard">${tag}<p class="q">${m.prompt || `글자판의 글자로 <b>세 글자 단어 ${m.need}개</b>를 만드세요`}</p>${boardHTML(m, false)}
+      ${answerBox(m.placeholder || '세 글자 단어', '내기')}<div class="btns" style="justify-content:center;margin-top:10px"><button class="btn ghost" type="button" id="bclr">지우기</button></div>
+      <div class="found" id="found"></div><p class="hint">글자를 눌러 고르거나 직접 입력하세요. ${esc(m.boardHint || `${m.dict || '국어사전'}에 있는 단어만 인정됩니다.`)}</p></div>`;
     case 'dice': return `${head}<div class="card qcard">${tag}<p class="q big">숫자 ${m.pick}개를 고르고 주사위를 굴리세요</p>
       <div class="pick" id="dpick">${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
       <div class="die" id="die" aria-live="polite">${dieFace(0)}</div>
@@ -364,7 +388,7 @@ SCREENS.play = t => {
   }
 };
 const answerBox = (ph, label) => `<form class="answer" id="af" autocomplete="off"><input id="ans" placeholder="${esc(ph)}" aria-label="${esc(ph)}" enterkeyhint="done"><button class="btn go" type="submit">${label}</button></form>`;
-const boardHTML = (m, isStatic) => `<div class="board ${isStatic ? 'static' : ''}" id="board">${m.board.map((c, i) => `<button type="button" data-i="${i}" ${isStatic ? 'disabled' : ''}>${esc(c)}</button>`).join('')}</div>`;
+const boardHTML = (m, isStatic) => `<div class="board ${isStatic ? 'static' : ''} ${m.cols ? 'wide' : ''}" id="board" ${m.cols ? `style="--cols:${m.cols}"` : ''}>${m.board.map((c, i) => `<button type="button" data-i="${i}" ${isStatic ? 'disabled' : ''}>${esc(c)}</button>`).join('')}</div>`;
 
 BIND.play = t => {
   const m = mission(t); finished = false;
@@ -374,6 +398,7 @@ BIND.play = t => {
     if (inp && inp.value.trim() && (m.kind === 'answer' || m.kind === 'chosung')) return judge(t, inp.value, true);
     if (inp && inp.value.trim() && m.kind === 'endword' && endwordOK(m, inp.value) === true) return end(t, 'success', `시간 종료 직전 「${norm(inp.value)}」`);
     if (m.kind === 'category' && PLAY.category.last && PLAY.category.last(true)) return;
+    if (m.kind === 'seaturtle' && inp && inp.value.trim() && PLAY.seaturtle.score(inp.value).length >= m.need) return end(t, 'success', '시간 종료 직전 제출');
     end(t, 'fail', '시간 초과');
   });
   const inp = $('#ans'); if (inp) setTimeout(() => inp.focus(), 50);
@@ -427,14 +452,14 @@ const PLAY = {
   answer(t) { $('#af').onsubmit = e => { e.preventDefault(); judge(t, $('#ans').value); }; },
   chosung(t) { $('#af').onsubmit = e => { e.preventDefault(); judge(t, $('#ans').value); }; },
   typing(t, m) {
-    const inp = $('#ans'), tgt = $('#tgt'), want = m.text.replace(/\s+/g, ' ').trim();
+    const tl = x => x.replace(/[～〜∼]/g, '~'), inp = $('#ans'), tgt = $('#tgt'), want = tl(m.text.replace(/\s+/g, ' ').trim());
     inp.addEventListener('paste', e => { e.preventDefault(); toast('붙여넣기는 사용할 수 없습니다.'); });
     inp.addEventListener('drop', e => e.preventDefault());
-    const submit = () => { if (finished) return; const got = inp.value.replace(/\s+/g, ' ').trim(); if (!got) return; end(t, got === want ? 'success' : 'fail', got === want ? '' : `제출한 문장: ${got}`); };
+    const submit = () => { if (finished) return; const got = tl(inp.value.replace(/\s+/g, ' ').trim()); if (!got) return; end(t, got === want ? 'success' : 'fail', got === want ? '' : `제출한 문장: ${got}`); };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (m.once) submit(); } });
     if (m.once) $('#tsub').onclick = submit;
     inp.addEventListener('input', () => {
-      const got = inp.value.replace(/\s+/g, ' ').replace(/^ /, '');
+      const got = tl(inp.value.replace(/\s+/g, ' ').replace(/^ /, ''));
       let html = '';
       for (let i = 0; i < want.length; i++) {
         const c = esc(want[i]);
@@ -654,6 +679,101 @@ const PLAY = {
     $('#af').onsubmit = e => { e.preventDefault(); take(false); };
     draw();
   },
+  ladder(t, m) {
+    /* random rungs between neighbouring lines, outcomes shuffled; the player taps a top number and the path is traced */
+    const n = m.n, W = 320, H = 300, top = 40, bot = 250, rows = 9, xs = i => 30 + i * (W - 60) / Math.max(1, n - 1);
+    const rungs = [];
+    for (let r = 0; r < rows; r++) for (let g = 0; g < n - 1; g++) if (rand(100) < (n === 2 ? 55 : 42) && !rungs.some(x => x.r === r && Math.abs(x.g - g) === 1)) rungs.push({ r, g });
+    if (!rungs.length) rungs.push({ r: rand(rows), g: rand(n - 1) });
+    const ry = r => top + 18 + r * (bot - top - 36) / (rows - 1);
+    const outs = Array.from({ length: n }, (_, i) => i < m.win); for (let i = n - 1; i > 0; i--) { const j = rand(i + 1); [outs[i], outs[j]] = [outs[j], outs[i]]; }
+    const draw = (path, done) => {
+      let g = '';
+      for (let i = 0; i < n; i++) g += `<line x1="${xs(i)}" y1="${top}" x2="${xs(i)}" y2="${bot}" class="lv"/>`;
+      rungs.forEach(x => { g += `<line x1="${xs(x.g)}" y1="${ry(x.r)}" x2="${xs(x.g + 1)}" y2="${ry(x.r)}" class="lv"/>`; });
+      if (path) g += `<polyline points="${path.map(p => p.join(',')).join(' ')}" class="lp" pathLength="1"/>`;
+      for (let i = 0; i < n; i++) {
+        g += `<g class="lt" data-c="${i}" role="button" aria-label="${i + 1}번 줄"><circle cx="${xs(i)}" cy="${top - 20}" r="16"/><text x="${xs(i)}" y="${top - 20}">${i + 1}</text></g>`;
+        g += `<g class="lo ${done ? (outs[i] ? 'win' : 'lose') : ''}"><rect x="${xs(i) - 26}" y="${bot + 8}" width="52" height="30" rx="8"/><text x="${xs(i)}" y="${bot + 23}">${done ? (outs[i] ? '성공' : '실패') : '?'}</text></g>`;
+      }
+      $('#ladder').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${n}줄 사다리">${g}</svg>`;
+    };
+    draw(null, false);
+    let busy = false;
+    $('#ladder').onclick = e => {
+      const b = e.target.closest('[data-c]'); if (!b || busy || finished) return; busy = true;
+      let c = +b.dataset.c; const start = c, path = [[xs(c), top]];
+      for (let r = 0; r < rows; r++) {
+        const y = ry(r);
+        if (rungs.some(x => x.r === r && x.g === c)) { path.push([xs(c), y]); c++; path.push([xs(c), y]); }
+        else if (rungs.some(x => x.r === r && x.g === c - 1)) { path.push([xs(c), y]); c--; path.push([xs(c), y]); }
+      }
+      path.push([xs(c), bot]);
+      $('#lq').textContent = `${start + 1}번 줄을 탑니다…`;
+      draw(path, false);
+      const fast = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(() => {
+        if (finished || !$('#ladder')) return; draw(path, true);
+        setTimeout(() => end(t, outs[c] ? 'success' : 'fail', `${start + 1}번 줄 → ${c + 1}번 칸 (${outs[c] ? '성공' : '실패'})`), fast ? 300 : 900);
+      }, fast ? 200 : 2000);
+    };
+  },
+  asym(t, m) {
+    const r = m.rounds[(S.cur && S.cur.pick) || 0], me = [];
+    const HAN = ['일', '이', '삼', '사', '오'], val = x => /\d/.test(x) ? +x : HAN.indexOf(x) + 1;
+    const draw = () => document.querySelectorAll('#asymMe span').forEach((s, i) => { s.textContent = me[i] || ''; s.classList.toggle('on', i === me.length); });
+    draw();
+    $('#asymPad').onclick = e => {
+      const b = e.target.closest('[data-k]'); if (!b || finished) return; const k = b.dataset.k;
+      if (k === '⌫') { me.pop(); return draw(); }
+      if (me.length >= r.length) return;
+      me.push(k); draw();
+      if (me.length === r.length) {
+        const bad = r.map((x, i) => (/\d/.test(x) === /\d/.test(me[i]) ? '표기 그대로' : val(x) === val(me[i]) ? '같은 값' : ''))
+          .map((w, i) => w ? `${i + 1}번째 ${r[i]}→${me[i]} ${w}` : '').filter(Boolean);
+        end(t, bad.length ? 'fail' : 'success', `캡틴 ${r.join(' ')} → 나 ${me.join(' ')}${bad.length ? ' · ' + bad.join(', ') : ''}`);
+      }
+    };
+  },
+  seaturtle(t, m) {
+    const qn = s => String(s).normalize('NFC').toLowerCase().replace(/c\s*-\s*lock|씨\s*락|클\s*락/g, 'clock').replace(/time\s*island|타임\s*아일랜드/g, '타임아일랜드').replace(/[\s.,!?'"~·:;\-–—()\[\]「」『』<>]/g, '');
+    const L = { Y: '예', N: '아니오', '-': '상관없음' };
+    /* the bank entry whose keyword groups all appear and that matches the most text wins */
+    const ask = raw => {
+      const q = qn(raw); if (q.length < 2) return null;
+      let best = null, score = 0;
+      for (const e of m.bank) {
+        let sc = e.k.length * 2, ok = true;
+        for (const g of e.k) { const hit = Math.max(0, ...g.map(k => q.includes(qn(k)) ? qn(k).length : 0)); if (!hit) { ok = false; break; } sc += hit; }
+        if (ok && sc > score) { score = sc; best = e; }
+      }
+      if (!best) return { a: '?', txt: '음… 잘 모르겠어요. 다르게 물어봐 주세요.' };
+      let a = best.a;
+      /* a negative question ("…지 않았나요?") flips a yes/no answer */
+      const neg = (a === 'Y' || a === 'N') && /않|(^|\s)안\s|(^|\s)못\s|아니(었|였|지|죠|에|야|니|라)/.test(raw);
+      if (neg) a = a === 'Y' ? 'N' : 'Y';
+      return { a, txt: (L[a] || a) + (best.note && !neg ? ` · ${best.note}` : '') };
+    };
+    const logEl = $('#stLog'); let n = 0;
+    const put = (q, r) => {
+      const ph = logEl.querySelector('.ph'); if (ph) ph.remove();
+      n++; logEl.insertAdjacentHTML('beforeend', `<p><span class="qn">Q${n}</span><span class="qt">${esc(q)}</span><b class="a-${r.a === 'Y' ? 'y' : r.a === 'N' ? 'n' : r.a === '-' ? 'x' : 'u'}">${esc(r.txt)}</b></p>`);
+      logEl.scrollTop = logEl.scrollHeight;
+    };
+    $('#sq').onsubmit = e => { e.preventDefault(); if (finished) return; const i = $('#sqi'), q = i.value.trim(), r = ask(q); if (!r) return; put(q, r); i.value = ''; i.focus(); };
+    document.querySelector('.st-ex').onclick = e => { const b = e.target.closest('.chip'); if (!b || finished) return; put(b.textContent, ask(b.textContent)); };
+    const score = raw => { const q = qn(raw); return m.parts.filter(p => p.any.some(alt => [].concat(alt).every(k => q.includes(qn(k))))); };
+    PLAY.seaturtle.score = score;
+    if (DEBUG) PLAY.seaturtle.ask = ask;
+    $('#af').onsubmit = e => {
+      e.preventDefault(); if (finished) return;
+      const raw = $('#ans').value.trim(); if (!raw) return;
+      const hit = score(raw);
+      if (hit.length >= m.need) return end(t, 'success', `핵심 ${hit.length}/${m.parts.length} (${hit.map(p => p.name).join('·')}) · “${raw}”`);
+      $('#stScore').innerHTML = `방금 제출: 핵심 <b>${hit.length} / ${m.parts.length}</b> · ${m.need}개 이상이면 성공`;
+      toast(`핵심 ${hit.length}/${m.parts.length} · 조금 더!`); const f = $('#af'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+    };
+  },
   searchchain(t, m) {
     const rows = [...document.querySelectorAll('.sc-row')];
     const tn = s => String(s).normalize('NFC').toLowerCase().replace(/[\s%.,!?'"~·:\-–—()\[\]「」『』<>]/g, '');
@@ -702,7 +822,7 @@ const PLAY = {
     drawFound();
     $('#board').onclick = e => {
       const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
-      if (sel.includes(i)) { sel.splice(sel.indexOf(i), 1); } else if (sel.length < m.len) sel.push(i);
+      if (sel.includes(i)) { sel.splice(sel.indexOf(i), 1); } else if (!m.len || sel.length < m.len) sel.push(i);
       inp.value = sel.map(k => m.board[k]).join(''); drawSel();
     };
     inp.addEventListener('input', () => { sel.length = 0; drawSel(); });
@@ -711,9 +831,9 @@ const PLAY = {
       e.preventDefault(); const w = norm(inp.value);
       const bad = msg => { toast(msg); const f = $('#af'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); };
       if (!w) return;
-      if (w.length !== m.len) return bad(`${m.len}글자 단어를 내세요.`);
+      if (m.len && w.length !== m.len) return bad(`${m.len}글자 단어를 내세요.`);
       if (found.includes(w)) return bad('이미 낸 단어입니다.');
-      if (!words.has(w)) return bad(`「${w}」은(는) 판의 글자로 만든 사전 단어가 아닙니다.`);
+      if (!words.has(w)) return bad(m.badMsg ? m.badMsg.replace('{w}', w) : `「${w}」은(는) 판의 글자로 만든 사전 단어가 아닙니다.`);
       found.push(w); inp.value = ''; sel.length = 0; drawSel(); drawFound(); toast(`✔ ${w}`);
       if (found.length >= m.need) end(t, 'success', `찾은 단어: ${found.join(', ')}`);
     };
@@ -825,6 +945,7 @@ SCREENS.result = ({ t, r, why }) => {
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'chosung') reveal = `<div class="reveal">인정 단어 예 <b>${esc(m.words.filter((_, i) => i % 5 === 0).slice(0, 4).join(', '))}</b> 외 ${m.words.length - 4}개</div>`;
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'board') reveal = `<div class="reveal">가능한 단어 예 <b>${esc((m.examples || m.words.slice(0, 4)).join(', '))}</b> 외 ${m.words.length - 4}개</div>`;
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'endword') { const rd = m.rounds[(wr && wr.pick) || 0], ex = ['배우', '경우', '나무', '업무', '장소', '청소', '사고', '창고', '가수', '박수'].filter(w => rd.words.includes(w)); reveal = `<div class="reveal">「${esc(rd.word)}」 → 인정 단어 예 <b>${esc(ex.concat(rd.words.slice(0, 3 - Math.min(ex.length, 3))).slice(0, 3).join(', '))}</b> 외 ${rd.words.length - 3}개</div>`; }
+  if (m.kind === 'seaturtle' && m.story) reveal = `<div class="reveal st-story"><small>전말</small>${m.story.map(x => `<p>${esc(x)}</p>`).join('')}</div>`;
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'category') { const rd = m.rounds[(wr && wr.pick) || 0]; reveal = `<div class="reveal">${esc(rd.topic)} 예 <b>${esc(rd.words.slice(0, 6).join(', '))}</b> 외 ${rd.words.length - 6}개</div>`; }
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'hanoi') reveal = `<div class="reveal">${m.lens.map((n, i) => `${i + 1}번(${n}글자) 예 <b>${esc(m.words.filter(w => [...w].length === n).slice(0, 3).join(', '))}</b>`).join('<br>')}</div>`;
   const reward = boss && r === 'success' ? (() => { const k = STAGES[S.stage].bossReward; return `<p class="note">${ITEMS[k].icon} <b>${ITEMS[k].name}</b> 획득 — ${esc(ITEMS[k].desc)}</p>`; })() : '';
