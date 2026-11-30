@@ -404,6 +404,33 @@ h1, h2, h3 { margin: 0; }
 .fc-test .q small { font-size: 14px; color: var(--muted); }
 .fc-row { display: grid; grid-template-columns: auto auto 72px; justify-content: center; gap: 8px; align-items: center; max-width: 520px; margin: 8px auto; }
 .fc-row em { font-style: normal; color: var(--muted); font-size: 20px; }
+
+/* 7단계: 업다운 · 한붓그리기 · 고백점프 · 여러 칸 정답 */
+.ud-log { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 40px; margin: 14px 0 4px; }
+.ud-log span { padding: 6px 12px; border-radius: 999px; font-family: var(--f-mono); font-weight: 700; font-size: 15px; }
+.ud-log .ph { color: var(--muted); font-weight: 400; font-family: var(--f-body); }
+.ud-log .up { background: rgba(61,224,255,.14); border: 1px solid var(--cyan); color: var(--cyan); }
+.ud-log .down { background: rgba(255,79,154,.14); border: 1px solid var(--pink); color: var(--pink); }
+.ud-log .hit { background: rgba(79,224,138,.18); border: 1px solid var(--ok); color: var(--ok); }
+.olsvg { display: block; width: 100%; max-width: 360px; max-height: 52vh; margin: 12px auto 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.olsvg line { stroke: var(--line-2); stroke-width: 2.4; stroke-linecap: round; transition: stroke .15s; }
+.olsvg line.on { stroke: var(--cyan); stroke-width: 3.2; }
+.olsvg .nd { fill: var(--card-2); stroke: var(--text); stroke-width: 1.2; }
+.olsvg .nd.st { stroke: var(--gold); }
+.olsvg .nd.cur { fill: var(--cyan); stroke: var(--cyan); }
+.ol .olsvg { cursor: pointer; }
+.gbj-now { margin-top: 14px; }
+.gbj-now small { display: block; font-family: var(--f-mono); font-size: 12px; letter-spacing: .14em; color: var(--muted); }
+.gbj-now b { font-family: var(--f-logo); font-weight: 400; font-size: clamp(48px, 13vw, 76px); line-height: 1.1; color: var(--gold); }
+.gbj-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; min-height: 124px; }
+.gbj-btns .btn { min-height: 58px; font-size: 20px; font-family: var(--f-mono); }
+.gbj-btns .act { font-family: var(--f-body); border-color: var(--pink); color: var(--pink); }
+.multi { display: grid; gap: 10px; max-width: 520px; margin: 14px auto 0; text-align: left; }
+.multi label { display: grid; gap: 4px; }
+.multi label span { font-family: var(--f-mono); font-size: 14px; color: var(--muted); }
+.multi input { height: 52px; border-radius: 12px; border: 2px solid var(--line-2); background: var(--bg-2); color: var(--text); font-size: 20px; padding: 0 14px; min-width: 0; }
+.multi input:focus { outline: none; border-color: var(--cyan); }
+.multi .btn { min-height: 56px; }
 </style>
 </head>
 <body>
@@ -428,6 +455,7 @@ h1, h2, h3 { margin: 0; }
 <script src="stage4.js"></script>
 <script src="stage5.js"></script>
 <script src="stage6.js"></script>
+<script src="stage7.js"></script>
 <script src="s90.js"></script>
 </body>
 </html>
