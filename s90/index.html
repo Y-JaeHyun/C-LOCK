@@ -327,6 +327,27 @@ h1, h2, h3 { margin: 0; }
   .pegs.mini .disk { min-width: 60px; font-size: 10.5px; letter-spacing: -.02em; }
 }
 @media (prefers-reduced-motion: reduce) { .screen, .count b { animation: none; } .wheel-wrap svg { transition-duration: .6s; } }
+/* 4단계 · 탐색 끝말잇기 (searchchain), 다단 룰렛, 숫자표 */
+#rq small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+.sc-topics { list-style: none; margin: 12px auto 4px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-width: 560px; }
+.sc-topics li { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg-2); font-size: 14px; font-weight: 600; text-align: center; }
+.sc-rows { display: grid; gap: 10px; margin: 14px auto 0; max-width: 560px; text-align: left; }
+.sc-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1.4fr); gap: 6px 8px; align-items: center; }
+.sc-n { font-family: var(--f-mono); color: var(--gold); text-align: center; font-weight: 700; }
+.sc-row select, .sc-row input:not([type]) { min-width: 0; width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text); font: inherit; font-size: 16px; padding: 0 10px; }
+.sc-own, .sc-st { grid-column: 2 / -1; font-size: 13px; }
+.sc-own { display: flex; align-items: center; gap: 6px; color: var(--gold); }
+.sc-own[hidden] { display: none; }
+.sc-own input { width: 18px; height: 18px; }
+.sc-st { color: var(--muted); min-height: 0; }
+.sc-st:empty { display: none; }
+.sc-st.ok { color: var(--ok); } .sc-st.bad { color: var(--bad); } .sc-st.warn { color: var(--gold); }
+.sc-chain { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 14px; min-height: 32px; font-weight: 700; }
+.sc-chain span { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line-2); }
+.sc-chain i { font-style: normal; } .sc-chain i.ok { color: var(--ok); } .sc-chain i.bad { color: var(--bad); }
+.numgrid { display: inline-grid; gap: 4px; margin-top: 14px; font-family: var(--f-mono); font-size: clamp(22px, 6vw, 30px); text-align: left; }
+.numgrid p { margin: 0; white-space: pre; }
+@media (max-width: 420px) { .sc-row { grid-template-columns: 22px minmax(0, 1fr); } .sc-row input:not([type]) { grid-column: 2; } }
 </style>
 </head>
 <body>
@@ -348,6 +369,7 @@ h1, h2, h3 { margin: 0; }
 <script src="stage1.js"></script>
 <script src="stage2.js"></script>
 <script src="stage3.js"></script>
+<script src="stage4.js"></script>
 <script src="s90.js"></script>
 </body>
 </html>

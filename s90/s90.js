@@ -16,7 +16,7 @@ const ITEMS = {
   space:   { icon: '🔷', name: '스페이스 스톤', from: 1, desc: '도전 실패 결과를 확인한 직후 사용하면 실패를 무효로 하고 해당 스테이지를 패스 처리합니다.' },
   mind:    { icon: '🟡', name: '마인드 스톤', from: 2, desc: 'Normal Stage 도전 이전에 사용을 선언하면, 성공 시 보상을 +1 Level 대신 +1 HP로 받습니다.' },
   power:   { icon: '🟣', name: '파워 스톤', from: 3, desc: '도전 시작 전 사용을 선언하면 해당 미션에 걸려 있는 제한 시간이 무제한이 됩니다. (제한 시간이 있는 Normal 미션만)' },
-  time:    { icon: '🟢', name: '타임 스톤', from: 4, desc: '도전에 실패했을 때 시간을 되돌려 같은 문제로 최대 2번까지 재도전합니다.' },
+  time:    { icon: '🟢', name: '타임 스톤', from: 4, desc: '도전에 실패했을 경우 시간을 되돌려 동일한 문제로 재도전합니다. 실패 결과 화면에서 사용합니다. (스톤 1개 = 재도전 1번 · 보스 제외)' },
   soul:    { icon: '🟠', name: '소울 스톤', from: 5, desc: '언제든 HP 1과 Level 2를 원하는 방향으로 교환합니다.' },
   chronos: { icon: '⏳', name: '크로노스의 눈', from: 6, desc: 'Level 및 순위 2명을 확인합니다. 7단계 보스에 실패해도 아이템을 획득합니다.' },
   caesar:  { icon: '☀️', name: '카이사르의 달력', from: 7, desc: '특정 테마 도전 전에 사용 후 성공하면, 그 테마의 1~6단계 결과를 모두 패스로 바꿉니다.' },
@@ -200,7 +200,7 @@ SCREENS.brief = () => {
     <div class="lv">Lv.${m.lv}${m.name ? ' · ' + esc(m.name) : ''}</div>
     <p class="desc">${esc(m.brief)}</p>
     <div class="chips">${m.rules.map(r => `<span>${esc(r)}</span>`).join('')}</div>
-    ${m.kind === 'hanoi' && m.example ? hanoiExampleHTML(m) : ''}${m.kind === 'equation' && m.example ? equationExampleHTML(m) : ''}
+    ${m.kind === 'hanoi' && m.example ? hanoiExampleHTML(m) : ''}${m.kind === 'equation' && m.example ? equationExampleHTML(m) : ''}${m.exHTML || ''}
     ${boss ? `<p class="hint">성공하면 +1 Level · +1 HP · ${ITEMS[STAGES[S.stage].bossReward].icon} ${ITEMS[STAGES[S.stage].bossReward].name} 획득, 실패하면 −1 Level · −1 HP</p>` : `
     <div class="toggles">
       <button class="toggle" type="button" id="tShield" aria-pressed="${declare.shield}" ${S.items.shield ? '' : 'disabled'}>🛡️ 방패 사용 선언 <small>(${S.items.shield})</small></button>
@@ -262,7 +262,9 @@ BIND.reality = () => {
 };
 function preview(t, m) {
   switch (m.kind) {
-    case 'roulette': return `<p class="q big">성공 ${m.slices.win}칸 · 실패 ${m.slices.lose}칸 룰렛</p>`;
+    case 'roulette': return `<p class="q big">${wheels(m).map((w, i, a) => `${a.length > 1 ? `${i + 1}차 ` : ''}성공 ${w.win}칸 · 실패 ${w.lose}칸`).join(' → ')} 룰렛</p>`;
+    case 'category': { const r = m.rounds[(S.cur && S.cur.pick) || 0]; return `<p class="q">캡틴이 외칠 주제</p><div class="cap-word"><b>${esc(r.topic)}</b></div><p class="q">아이엠 그라운드 ${esc(r.topic)} 단어 대기! → 서로 다른 ${esc(r.topic)} ${m.need}개</p>`; }
+    case 'searchchain': return `<p class="q">주제 ${m.topics.length}개 중 ${m.need}개로 끝말잇기</p><ul class="sc-topics">${m.topics.map(x => `<li>${esc(x.name)}</li>`).join('')}</ul>`;
     case 'typing': return `<div class="target">${esc(m.text)}</div>`;
     case 'chosung': return `<div class="cho">${esc(m.chosung)}</div>`;
     case 'order': return `${m.html}<div class="pick">${m.items.map(x => `<button type="button" disabled style="opacity:1">${esc(x)}</button>`).join('')}</div>`;
@@ -308,7 +310,19 @@ SCREENS.play = t => {
   const head = `<div class="timer ${tt ? '' : 'inf'}" id="tm"><div class="bar"><i></i></div><div class="sec">${tt || '∞'}</div></div>`;
   const tag = `<div class="tag">${S.stage}단계 · ${t} Lv.${m.lv}${S.cur && S.cur.shield ? ' · 🛡️ 방패' : ''}${S.cur && S.cur.mind ? ' · 🟡 마인드' : ''}${powered() ? ' · 🟣 파워 (시간 무제한)' : ''}</div>`;
   switch (m.kind) {
-    case 'roulette': return `${head}<div class="card qcard">${tag}<p class="q big">룰렛을 돌리세요</p>${wheelSVG(m)}<div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="spin">돌리기</button></div></div>`;
+    case 'roulette': return `${head}<div class="card qcard">${tag}<p class="q big" id="rq">${wheels(m).length > 1 ? `1차 룰렛을 돌리세요 <small>(${wheels(m).length}번 연속 성공해야 최종 성공)</small>` : '룰렛을 돌리세요'}</p><div id="wbox">${wheelSVG(wheels(m)[0])}</div><div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="spin">돌리기</button></div></div>`;
+    case 'category': { const r = m.rounds[(S.cur && S.cur.pick) || 0];
+      return `${head}<div class="card qcard">${tag}<p class="q">캡틴: <b>“아이엠 그라운드 ${esc(r.topic)} 단어 대기!”</b></p><p class="hint" style="margin-top:0">${esc(r.topic)}에 속하는 서로 다른 단어 ${m.need}개를 하나씩 입력하세요 (Enter로 하나씩)</p>
+      ${answerBox(`${r.topic} 단어 하나`, '말하기')}<div class="found" id="found"></div></div>`; }
+    case 'searchchain': return `${head}<div class="card qcard">${tag}<p class="q">주제 ${m.topics.length}개 중 <b>서로 다른 ${m.need}개</b>로 끝말잇기를 완성하세요</p>
+      <ul class="sc-topics">${m.topics.map(x => `<li>${esc(x.name)}</li>`).join('')}</ul>
+      <div class="sc-rows" id="scRows">${Array.from({ length: m.need }, (_, i) => `<div class="sc-row" data-i="${i}"><span class="sc-n">${i + 1}</span>
+        <select aria-label="${i + 1}번 주제"><option value="">주제 고르기</option>${m.topics.map((x, k) => `<option value="${k}">${esc(x.name)}</option>`).join('')}</select>
+        <input aria-label="${i + 1}번 제목" placeholder="제목" autocomplete="off" enterkeyhint="next">
+        <label class="sc-own" hidden><input type="checkbox"> 목록에 없지만 이 주제가 맞아요</label><small class="sc-st"></small></div>`).join('')}</div>
+      <div class="sc-chain" id="scChain"></div>
+      <div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="scGo">완성 제출</button></div>
+      <p class="hint">틀려도 시간 안에 다시 낼 수 있습니다. 두음법칙 허용(력→역·녁 등). 천만 영화는 목록으로 확인하고, 나머지 주제는 목록에 없으면 직접 인정 체크를 합니다.</p></div>`;
     case 'typing': return `${head}<div class="card qcard typing">${tag}<p class="q">아래 문장을 그대로 입력하세요</p><div class="target" id="tgt">${esc(m.text)}</div>
       <textarea id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="입력"></textarea>
       ${m.once ? '<div class="btns" style="justify-content:center"><button class="btn go" type="button" id="tsub">제출</button></div><p class="hint">붙여넣기는 막혀 있습니다. 다 쳤으면 제출(또는 Enter) · 틀린 채로 내면 실패입니다.</p>' : '<p class="hint">붙여넣기는 막혀 있습니다. 똑같이 치면 바로 성공합니다.</p>'}</div>`;
@@ -359,6 +373,7 @@ BIND.play = t => {
     const inp = $('#ans');
     if (inp && inp.value.trim() && (m.kind === 'answer' || m.kind === 'chosung')) return judge(t, inp.value, true);
     if (inp && inp.value.trim() && m.kind === 'endword' && endwordOK(m, inp.value) === true) return end(t, 'success', `시간 종료 직전 「${norm(inp.value)}」`);
+    if (m.kind === 'category' && PLAY.category.last && PLAY.category.last(true)) return;
     end(t, 'fail', '시간 초과');
   });
   const inp = $('#ans'); if (inp) setTimeout(() => inp.focus(), 50);
@@ -431,14 +446,24 @@ const PLAY = {
     });
   },
   roulette(t, m) {
+    const ws = wheels(m); let wi = 0;
     $('#spin').onclick = e => {
       e.currentTarget.disabled = true;
-      const n = m.slices.win + m.slices.lose, k = rand(n), win = k < m.slices.win, seg = 360 / n;
+      const sl = ws[wi], n = sl.win + sl.lose, k = rand(n), win = k < sl.win, seg = 360 / n;
       /* slice k is centred at k*seg + seg/2 (clockwise from the top pointer); turn so it ends under the pointer */
       const deg = 360 * 6 + (360 - (k * seg + seg / 2)) + (rand(60) - 30) / 100 * seg;
       const svg = $('#wheel'); svg.style.transform = `rotate(${deg}deg)`;
       let done = false;
-      const fin = () => { if (done) return; done = true; end(t, win ? 'success' : 'fail', win ? '성공 칸!' : '실패 칸에 멈췄습니다'); };
+      const fin = () => {
+        if (done || finished) return; done = true;
+        const tagN = ws.length > 1 ? `${wi + 1}차 ` : '';
+        if (win && wi < ws.length - 1) {
+          wi++; toast(`${tagN}성공! 이어서 ${wi + 1}차 룰렛`);
+          $('#rq').innerHTML = `${wi + 1}차 룰렛을 돌리세요 <small>(1차 성공 ✓)</small>`;
+          $('#wbox').innerHTML = wheelSVG(ws[wi]); $('#spin').disabled = false; return;
+        }
+        end(t, win ? 'success' : 'fail', win ? (ws.length > 1 ? `${ws.length}번 연속 성공 칸!` : '성공 칸!') : `${tagN}룰렛이 실패 칸에 멈췄습니다`);
+      };
       svg.addEventListener('transitionend', fin, { once: true });
       setTimeout(fin, matchMedia('(prefers-reduced-motion: reduce)').matches ? 900 : 4000);
     };
@@ -612,6 +637,63 @@ const PLAY = {
       end(t, 'success', `${inp.value.trim()} = ${m.target}`);
     };
   },
+  category(t, m) {
+    const r = m.rounds[(S.cur && S.cur.pick) || 0], words = new Set(r.words.map(norm)), found = [], inp = $('#ans');
+    const draw = () => { $('#found').innerHTML = found.map(w => `<span>${esc(w)}</span>`).join('') + Array.from({ length: m.need - found.length }, () => '<span class="need">?</span>').join(''); };
+    const bad = s => { toast(s); const f = $('#af'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); inp.select(); };
+    /* returns true when this word finished the mission; quiet = called by the timeout with a typed but unsent word */
+    const take = quiet => {
+      const w = norm(inp.value); if (!w || finished) return false;
+      if (found.includes(w)) { if (!quiet) bad('이미 말한 단어입니다.'); return false; }
+      if (!words.has(w)) { if (!quiet) bad(`「${w}」은(는) ${r.topic} 목록에 없습니다.`); return false; }
+      found.push(w); inp.value = ''; draw();
+      if (found.length >= m.need) { end(t, 'success', `${r.topic}: ${found.join(', ')}`); return true; }
+      return false;
+    };
+    PLAY.category.last = quiet => take(quiet);
+    $('#af').onsubmit = e => { e.preventDefault(); take(false); };
+    draw();
+  },
+  searchchain(t, m) {
+    const rows = [...document.querySelectorAll('.sc-row')];
+    const tn = s => String(s).normalize('NFC').toLowerCase().replace(/[\s%.,!?'"~·:\-–—()\[\]「」『』<>]/g, '');
+    const lists = m.topics.map(x => { const map = new Map(); (x.items || []).forEach(it => [].concat(it).forEach(a => map.set(tn(a), [].concat(it)[0]))); return map; });
+    const read = () => rows.map(row => {
+      const k = row.querySelector('select').value, title = row.querySelector('input:not([type])').value.trim(), w = tn(title);
+      const topic = k === '' ? null : m.topics[+k], known = topic ? lists[+k].get(w) : null;
+      return { row, k: k === '' ? -1 : +k, title, w, topic, known, own: row.querySelector('.sc-own input').checked };
+    });
+    const draw = () => {
+      const v = read();
+      v.forEach(x => {
+        const own = x.row.querySelector('.sc-own'), st = x.row.querySelector('.sc-st');
+        own.hidden = !(x.topic && x.w && !x.known && !x.topic.strict);
+        st.className = 'sc-st';
+        if (!x.topic || !x.w) { st.textContent = ''; return; }
+        if (x.known) { st.textContent = `✓ ${x.known}`; st.classList.add('ok'); }
+        else if (x.topic.strict) { st.textContent = `✕ ${x.topic.name} 목록에 없음`; st.classList.add('bad'); }
+        else { st.textContent = x.own ? '✓ 직접 인정' : '목록에 없음 · 맞으면 체크'; st.classList.add(x.own ? 'ok' : 'warn'); }
+      });
+      $('#scChain').innerHTML = v.filter(x => x.w).map((x, i, a) => {
+        const nx = a[i + 1], link = nx ? chainLink(x.w, nx.w) : null;
+        return `<span>${esc(x.title)}</span>${nx ? `<i class="${link ? 'ok' : 'bad'}">${link ? '→' : '✕'}</i>` : ''}`;
+      }).join('');
+    };
+    $('#scRows').addEventListener('input', draw); $('#scRows').addEventListener('change', draw);
+    rows.forEach((row, i) => row.querySelector('input:not([type])').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const nx = rows[i + 1]; if (nx) nx.querySelector('select').focus(); else $('#scGo').click(); } }));
+    $('#scGo').onclick = () => {
+      if (finished) return;
+      const v = read(), bad = s => { toast(s); const c = $('#scRows'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); };
+      if (v.some(x => !x.topic || !x.w)) return bad('칸마다 주제를 고르고 제목을 쓰세요.');
+      if (new Set(v.map(x => x.k)).size !== v.length) return bad(`서로 다른 주제 ${m.need}개를 써야 합니다.`);
+      if (new Set(v.map(x => x.w)).size !== v.length) return bad('같은 제목을 두 번 쓸 수 없습니다.');
+      const miss = v.find(x => !x.known && (x.topic.strict || !x.own));
+      if (miss) return bad(miss.topic.strict ? `「${miss.title}」은(는) ${miss.topic.name} 목록에 없습니다.` : `「${miss.title}」이(가) ‘${miss.topic.name}’ 주제가 맞으면 체크하세요.`);
+      for (let i = 0; i < v.length - 1; i++) if (!chainLink(v[i].w, v[i + 1].w)) return bad(`「${v[i].title}」의 끝 글자로 「${v[i + 1].title}」이(가) 시작하지 않습니다.`);
+      end(t, 'success', v.map(x => `${x.title}(${x.topic.name})`).join(' → '));
+    };
+    draw();
+  },
   board(t, m) {
     const inp = $('#ans'), found = [], sel = [];
     const words = new Set(m.words);
@@ -645,6 +727,11 @@ function judge(t, raw, timeout) {
   let ok;
   if (m.kind === 'chosung') ok = m.words.includes(v);
   else ok = [].concat(m.hash).includes(hash(m.kind === 'order' ? raw : v));
+  if (!ok && m.retry && !timeout) {
+    if (!v) return;
+    toast('틀렸습니다. 시간 안에 다시 내세요.'); const f = $('#af'); if (f) { f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
+    const i = $('#ans'); if (i) i.select(); return;
+  }
   end(t, ok ? 'success' : 'fail', ok ? '' : `${timeout ? '시간 초과 · ' : ''}제출한 답: ${raw}`);
 }
 
@@ -658,6 +745,17 @@ function endwordOK(m, raw) {
   if (w === r.word) return '캡틴이 말한 단어는 쓸 수 없습니다.';
   if (!r.words.includes(w)) return `「${w}」은(는) ${m.dict || '국어사전'}에 없습니다.`;
   return true;
+}
+/* 끝말잇기 link: b starts with a's last syllable, or its 두음법칙 form (력→역, 녀→여, 라→나) */
+function chainLink(a, b) {
+  const last = [...a].pop(), first = [...b][0]; if (!last || !first) return false;
+  if (last === first) return true;
+  const c = last.charCodeAt(0) - 0xac00; if (c < 0 || c > 11171) return false;
+  const ini = Math.floor(c / 588), med = Math.floor((c % 588) / 28), fin = c % 28;
+  const mk = i => String.fromCharCode(0xac00 + i * 588 + med * 28 + fin);
+  const yi = [2, 6, 7, 12, 17, 20].includes(med); /* ㅑ ㅕ ㅖ ㅛ ㅠ ㅣ */
+  const alt = ini === 5 ? (yi ? [mk(11)] : [mk(2)]) : ini === 2 && yi ? [mk(11)] : [];  /* ㄹ→ㅇ/ㄴ, ㄴ→ㅇ */
+  return alt.includes(first);
 }
 /* tiny arithmetic parser (no eval): numbers, + − × ÷ (also - * / x), parentheses, unary minus */
 function evalExpr(src) {
@@ -721,18 +819,20 @@ SCREENS.result = ({ t, r, why }) => {
   const delta = { success: boss ? '+1 Level · +1 HP' : '+1 Level', fail: boss ? '−1 Level · −1 HP' : '−1 Level', pass: 'Level 변화 없음', shield: '🛡️ 방패로 패스 처리 · Level 변화 없음', space: '🔷 실패 무효 · 패스 처리' }[r];
   const deltaTxt = wr && wr.mind && r === 'success' ? '🟡 마인드 스톤 · +1 HP (Level 대신)' : delta;
   const canSpace = r === 'fail' && !boss && S.items.space > 0 && wr && wr.r === 'fail';
+  const canTime = r === 'fail' && !boss && S.items.time > 0 && wr && wr.r === 'fail';
   let reveal = '';
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.reveal) reveal = `<div class="reveal">정답 <b>${esc(m.reveal)}</b></div>`;
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'chosung') reveal = `<div class="reveal">인정 단어 예 <b>${esc(m.words.filter((_, i) => i % 5 === 0).slice(0, 4).join(', '))}</b> 외 ${m.words.length - 4}개</div>`;
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'board') reveal = `<div class="reveal">가능한 단어 예 <b>${esc((m.examples || m.words.slice(0, 4)).join(', '))}</b> 외 ${m.words.length - 4}개</div>`;
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'endword') { const rd = m.rounds[(wr && wr.pick) || 0], ex = ['배우', '경우', '나무', '업무', '장소', '청소', '사고', '창고', '가수', '박수'].filter(w => rd.words.includes(w)); reveal = `<div class="reveal">「${esc(rd.word)}」 → 인정 단어 예 <b>${esc(ex.concat(rd.words.slice(0, 3 - Math.min(ex.length, 3))).slice(0, 3).join(', '))}</b> 외 ${rd.words.length - 3}개</div>`; }
+  if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'category') { const rd = m.rounds[(wr && wr.pick) || 0]; reveal = `<div class="reveal">${esc(rd.topic)} 예 <b>${esc(rd.words.slice(0, 6).join(', '))}</b> 외 ${rd.words.length - 6}개</div>`; }
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'hanoi') reveal = `<div class="reveal">${m.lens.map((n, i) => `${i + 1}번(${n}글자) 예 <b>${esc(m.words.filter(w => [...w].length === n).slice(0, 3).join(', '))}</b>`).join('<br>')}</div>`;
   const reward = boss && r === 'success' ? (() => { const k = STAGES[S.stage].bossReward; return `<p class="note">${ITEMS[k].icon} <b>${ITEMS[k].name}</b> 획득 — ${esc(ITEMS[k].desc)}</p>`; })() : '';
   const last = S.idx >= 10;
   return `<div class="card result ${r}"><div class="eyebrow">${S.stage}단계 · ${t}</div><div class="word">${big}</div>
     <div class="delta">${deltaTxt}</div>${why ? `<p class="why">${esc(why)}</p>` : ''}${reveal}${reward}
     ${S.out ? '<p class="note">HP가 0이 되었습니다.</p>' : ''}
-    <div class="btns">${canSpace ? `<button class="btn" type="button" id="useSpace">🔷 스페이스 스톤 사용 <small>(${S.items.space})</small></button>` : ''}
+    <div class="btns">${canTime ? `<button class="btn" type="button" id="useTime">🟢 타임 스톤 · 같은 문제 재도전 <small>(${S.items.time})</small></button>` : ''}${canSpace ? `<button class="btn" type="button" id="useSpace">🔷 스페이스 스톤 사용 <small>(${S.items.space})</small></button>` : ''}
       <button class="btn go big" type="button" id="next">${S.out ? '결과 보기' : last ? '단계 결산' : '다음 미션'}</button></div></div>`;
 };
 BIND.result = ({ t }) => {
@@ -740,6 +840,14 @@ BIND.result = ({ t }) => {
     if (S.out) return go('out');
     if (S.idx >= 10) return finishWeek();
     go('brief');
+  };
+  const tb = $('#useTime');
+  if (tb) tb.onclick = () => {
+    const wr = week().results[t]; if (!wr || wr.r !== 'fail' || S.items.time <= 0) return;
+    /* rewind: undo the failure, then run the same mission (same drawn word/topic) again */
+    S.items.time--; S.level += 1; S.stats.normalFail--; delete week().results[t];
+    S.idx = seq().indexOf(t); S.cur = { type: t, pick: wr.pick != null ? wr.pick : null };
+    log(`${t}: 타임 스톤으로 재도전`); save(); toast('🟢 시간을 되돌립니다. 같은 문제로 재도전!'); challenge(t);
   };
   const sp = $('#useSpace');
   if (sp) sp.onclick = () => {
@@ -790,17 +898,18 @@ SCREENS.final = () => `<div class="card result success"><div class="eyebrow">90 
 BIND.final = () => { $('#toHome').onclick = () => go('home'); };
 
 /* ------------------------------------------------------------------ roulette art */
-function wheelSVG(m) {
-  const n = m.slices.win + m.slices.lose, seg = 360 / n, R = 100;
+const wheels = m => m.wheels || [m.slices];
+function wheelSVG(sl) {
+  const n = sl.win + sl.lose, seg = 360 / n, R = 100;
   const pt = a => [R + R * Math.sin(a * Math.PI / 180), R - R * Math.cos(a * Math.PI / 180)];
   let s = '';
   for (let k = 0; k < n; k++) {
-    const a0 = k * seg, a1 = a0 + seg, [x0, y0] = pt(a0), [x1, y1] = pt(a1), win = k < m.slices.win;
+    const a0 = k * seg, a1 = a0 + seg, [x0, y0] = pt(a0), [x1, y1] = pt(a1), win = k < sl.win;
     const mid = (a0 + a1) / 2, tx = R + 64 * Math.sin(mid * Math.PI / 180), ty = R - 64 * Math.cos(mid * Math.PI / 180);
     s += `<path d="M${R} ${R} L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z" fill="${win ? (k % 2 ? '#1d6e8a' : '#26869f') : '#d8344a'}" stroke="#090b16" stroke-width="1.5"/>`;
     s += `<text x="${tx}" y="${ty}" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid} ${tx} ${ty})" font-family="IBM Plex Sans KR, sans-serif">${win ? '성공' : '실패'}</text>`;
   }
-  return `<div class="wheel-wrap"><div class="pointer"></div><svg id="wheel" viewBox="0 0 200 200" aria-label="성공 ${m.slices.win}칸, 실패 ${m.slices.lose}칸 룰렛">${s}<circle cx="100" cy="100" r="14" fill="#090b16" stroke="#ffc94a" stroke-width="3"/></svg></div>`;
+  return `<div class="wheel-wrap"><div class="pointer"></div><svg id="wheel" viewBox="0 0 200 200" aria-label="성공 ${sl.win}칸, 실패 ${sl.lose}칸 룰렛">${s}<circle cx="100" cy="100" r="14" fill="#090b16" stroke="#ffc94a" stroke-width="3"/></svg></div>`;
 }
 
 /* ------------------------------------------------------------------ boot */
