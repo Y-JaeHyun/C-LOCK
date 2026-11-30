@@ -40,7 +40,8 @@ header p { margin: 0; color: var(--muted); }
 
 /* BACK STAGE: theme posters in a strip, darkened toward the text */
 .bs { background: #120d0b; }
-.bs .art { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); }
+.bs .art { display: grid; grid-template-columns: 1.3fr repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); }
+.bs .art img.new { grid-row: span 2; object-position: center 40%; }
 .bs .art img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(.85) brightness(.8); }
 .bs .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,13,11,.15) 0%, rgba(18,13,11,.75) 48%, #120d0b 78%); }
 .bs h2 { color: #ffe9b8; text-shadow: 0 0 26px rgba(242,140,60,.4); }
@@ -78,14 +79,15 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; }
   <div class="games">
     <a class="game bs" href="backstage.html" aria-label="BACK STAGE 방탈출 시리즈로 이동">
       <div class="art" aria-hidden="true">
+        <img class="new" src="w7/assets/poster.webp" alt="">
         <img src="w1/assets/poster.webp" alt=""><img src="w2/assets/poster.webp" alt=""><img src="w3/assets/poster.webp" alt="">
         <img src="w4/assets/poster.jpg" alt=""><img src="w5/assets/poster.webp" alt=""><img src="w6/assets/poster.webp" alt="" style="object-position:center 22%">
       </div>
       <div class="in">
         <h2>BACK STAGE</h2>
-        <p>지나온 시간 속으로 들어가는 여섯 개의 방. 흩어진 단서를 모아 자물쇠 여섯 개를 열고 탈출하세요.</p>
-        <div class="meta"><span>1인칭 방탈출</span><span>6개 테마</span><span>테마당 60분</span></div>
-        <div class="cta"><span class="rec" id="bsRec">탈출 0 / 6</span><b>테마 고르기 →</b></div>
+        <p>지나온 시간 속으로 들어가는 일곱 개의 방. 흩어진 단서를 모아 자물쇠 여섯 개를 열고 탈출하세요.</p>
+        <div class="meta"><span>1인칭 방탈출</span><span>7개 테마</span><span>테마당 60분</span></div>
+        <div class="cta"><span class="rec" id="bsRec">탈출 0 / 7</span><b>테마 고르기 →</b></div>
       </div>
     </a>
 
@@ -107,8 +109,8 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; }
 (() => {
   'use strict';
   let n = 0;
-  for (let w = 1; w <= 6; w++) { try { if (localStorage.getItem('bs-record-w' + w)) n++; } catch (e) { /* storage blocked */ } }
-  document.getElementById('bsRec').textContent = `탈출 ${n} / 6`;
+  for (let w = 1; w <= 7; w++) { try { if (localStorage.getItem('bs-record-w' + w)) n++; } catch (e) { /* storage blocked */ } }
+  document.getElementById('bsRec').textContent = `탈출 ${n} / 7`;
   let s = null;
   try { s = JSON.parse(localStorage.getItem('s90-save-v1') || 'null'); } catch (e) { /* storage blocked */ }
   if (s) {

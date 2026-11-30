@@ -56,7 +56,7 @@ After the last lock the spark flies to the exit door. Door → walk out → fire
 
 ## Media items (clues and related clues)
 ```js
-{ type: 'img', src: 'assets/x.webp', alt: '...', caption?, small? }          // click to zoom
+{ type: 'img', src: 'assets/x.webp', alt: '...', caption?, small? }          // click opens the lightbox (wheel / pinch / double tap / +− to zoom, drag to pan)
 { type: 'audio', src: 'assets/x.mp4', title, captions: [[t0, t1, 'text'], ...], note? }   // "소리 단서" badge, player, slow captions
 { type: 'youtube', id: 'VIDEO_ID', start?, title, label?, note?, cover? }    // click-to-load embed + "유튜브에서 열기 ↗"; cover:false hides the thumbnail (use for song clues)
 { type: 'link', href, label, title?, note?, fallback? }                      // new tab; fallback text in a <details>

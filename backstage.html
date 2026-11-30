@@ -91,10 +91,10 @@ footer kbd { font-family: var(--f-mono); color: var(--text); border: 1px solid v
     <div>
       <div class="eyebrow"><a class="home" href="index.html">← 메인 메뉴</a> · BACK STAGE · 방탈출 시리즈</div>
       <h1>BACK STAGE</h1>
-      <p class="lede">지나온 시간 속으로 들어가는 여섯 개의 방. 방마다 자물쇠가 여섯 개, 제한 시간은 60분입니다. 흩어진 단서를 모아 문을 열고 다음 기억으로 넘어가세요.</p>
+      <p class="lede">지나온 시간 속으로 들어가는 일곱 개의 방. 방마다 자물쇠가 여섯 개, 제한 시간은 60분입니다. 흩어진 단서를 모아 문을 열고 다음 기억으로 넘어가세요.</p>
     </div>
     <div class="progress" aria-label="탈출한 방 수">
-      <b id="clearN">0 / 6</b>
+      <b id="clearN">0 / 7</b>
       <div class="pips" id="pips"></div>
       <span>탈출한 방</span>
     </div>
@@ -113,7 +113,7 @@ footer kbd { font-family: var(--f-mono); color: var(--text); border: 1px solid v
 (() => {
 'use strict';
 
-/* Series order follows the renumbered source doc (1~6주차). `href` set = playable. */
+/* Series order follows the renumbered source doc (1~7주차). `href` set = playable. */
 const THEMES = [
   { wk: 1, title: 'CLASSROOM', sub: '타임고등학교 3학년 4반', href: 'w1/index.html', poster: 'w1/assets/poster.webp',
     story: '졸업한 교실에 다시 왔다. 반장이자 모범생이었지만, 대학만 가면 된다며 숨 막히게 볶던 학교였다.',
@@ -133,6 +133,9 @@ const THEMES = [
   { wk: 6, title: 'TIME CASINO', sub: '쉬는 시간의 내기', href: 'w6/index.html', poster: 'w6/assets/poster.webp', pos: 'center 22%',
     story: '공부만 하던 곳이라 기억했던 학교. 쉬는 시간마다 친구들과 걸던 사소한 내기가 카지노가 되어 펼쳐진다.',
     locks: ['숫자 4', '대문자 8', '대문자 5', '대문자 4', '숫자 키패드', '대문자 키패드'] },
+  { wk: 7, title: 'SECRET CONVERSATION', sub: '결속의 방 · 비밀 대화 창구', href: 'w7/index.html', poster: 'w7/assets/poster.webp', pos: 'center 30%',
+    story: '자격지심에 피하던 친구들의 연락. 다시 열어 본 대화창 속 친구들은 여전히 시시콜콜한 농담으로 안부를 묻고 있었다.',
+    locks: ['대문자 4 ×3', '대문자 6', '숫자 키패드', '한글 키패드'] },
 ];
 
 function record(wk) {

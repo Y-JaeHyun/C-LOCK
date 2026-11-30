@@ -11,14 +11,14 @@
 | 게임 | 위치 | 설명 | 상세 문서 |
 |---|---|---|---|
 | 메인 메뉴 | `index.html` | 두 게임 중 하나를 고르는 허브. 각 게임의 진행 기록(localStorage)을 보여 줌 | — |
-| **BACK STAGE** | `backstage.html`, `engine/`, `w1`~`w6/` | three.js 1인칭 방탈출. 주차마다 방 하나, 자물쇠 6개 | [docs/BACKSTAGE.md](docs/BACKSTAGE.md), [engine/README.md](engine/README.md) |
+| **BACK STAGE** | `backstage.html`, `engine/`, `w1`~`w7/` | three.js 1인칭 방탈출. 주차마다 방 하나, 자물쇠 6개 | [docs/BACKSTAGE.md](docs/BACKSTAGE.md), [engine/README.md](engine/README.md) |
 | **STAGE 90** | `s90/` | 9단계 × 10스테이지 서바이벌 퀴즈. 단계별 문제는 `s90/stageN.js` | [docs/STAGE90.md](docs/STAGE90.md) |
 
 ```
 index.html          메인 메뉴 (doctype 포함. 아티팩트에도 이 파일을 그대로 올림)
 backstage.html      Back Stage 테마 선택
 engine/             Back Stage 공용 엔진 (engine.js, engine.css, README.md = 테마 계약)
-w1/ … w6/           방 하나 = index.html + theme.js + assets/
+w1/ … w7/           방 하나 = index.html + theme.js + assets/
 s90/                Stage 90 (index.html, s90.js 엔진, stage1~3.js 문제, assets/)
 tools/              hash.mjs(정답 해시), kodict.py(국어사전 표제어 추출), words.py(단어 목록 생성)
 docs/               게임별 상세 문서

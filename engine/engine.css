@@ -220,8 +220,16 @@ button.item:hover { border-color: var(--gold); }
 .cimg img { width: 100%; height: auto; border-radius: 8px; background: #000; cursor: zoom-in; display: block; }
 .cimg figcaption { font-size: 12px; color: var(--muted); text-align: center; }
 .cimg.small img { max-width: 360px; margin: 0 auto; }
-#lightbox { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.92); display: grid; place-items: center; cursor: zoom-out; padding: 12px; }
-#lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; }
+#lightbox { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.92); display: flex; flex-direction: column; }
+#lightbox[hidden] { display: none; }
+#lightbox .lb-view { flex: 1; min-height: 0; display: grid; place-items: center; padding: 12px; overflow: hidden; touch-action: none; cursor: zoom-out; }
+#lightbox .lb-view img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: 50% 50%; cursor: zoom-in; user-select: none; -webkit-user-drag: none; will-change: transform; }
+#lightbox.zoomed .lb-view, #lightbox.zoomed .lb-view img { cursor: grab; }
+#lightbox .lb-bar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: rgba(0,0,0,.6); border-top: 1px solid rgba(255,255,255,.1); }
+#lightbox .lb-bar button { min-width: 44px; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #f4efe6; font: inherit; font-size: 15px; cursor: pointer; }
+#lightbox .lb-bar button[data-lb="close"] { margin-left: 8px; }
+#lightbox .lb-bar small { color: rgba(244,239,230,.6); font-size: 12px; margin: 0 6px; }
+@media (max-width: 560px) { #lightbox .lb-bar small { display: none; } }
 .mbadge { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: #1a1208; background: var(--sky); border-radius: 999px; padding: 3px 10px; }
 .mbadge svg { width: 14px; height: 14px; }
 .mbadge.mb-video { background: #ff6b6b; }

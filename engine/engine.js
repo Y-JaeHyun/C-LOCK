@@ -40,7 +40,7 @@ document.body.insertAdjacentHTML('beforeend', `
 <div id="toast" aria-live="polite"></div>
 <div id="cine" aria-hidden="true"><div class="bar top"></div><div class="bar bot"></div><p id="caption" aria-live="polite"></p><span class="skip">클릭 또는 Space로 건너뛰기</span></div>
 <div id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
-<div id="lightbox" hidden><img alt=""></div>
+<div id="lightbox" hidden><div class="lb-view"><img alt="" draggable="false"></div><div class="lb-bar"><button type="button" data-lb="out" aria-label="축소">−</button><button type="button" data-lb="fit">맞춤</button><button type="button" data-lb="in" aria-label="확대">+</button><small>휠 · 두 손가락 · 두 번 눌러 확대, 끌어서 이동</small><button type="button" data-lb="close">닫기 ✕</button></div></div>
 <div id="pins" aria-label="펼쳐 둔 단서"><div class="pinbar" id="pinbar" hidden><span id="pinCount"></span><button type="button" id="pinTile">나란히</button><button type="button" id="pinFold">모두 접기</button><button type="button" id="pinClear">모두 치우기</button></div></div>
 <section id="story" hidden>
   <canvas id="fw" aria-hidden="true"></canvas>
@@ -330,7 +330,7 @@ function mediaHTML(items) {
 const players = [];
 function stopMedia() { players.forEach(p => p.stop()); players.length = 0; }
 function wireMedia(root, items, list = players) {
-  root.querySelectorAll('[data-zoom]').forEach(img => img.addEventListener('click', () => { const lb = $('#lightbox'); lb.querySelector('img').src = img.src; lb.querySelector('img').alt = img.alt; lb.hidden = false; }));
+  root.querySelectorAll('[data-zoom]').forEach(img => img.addEventListener('click', () => openLightbox(img.src, img.alt)));
   root.querySelectorAll('.sound[data-media]').forEach(el => {
     const m = items[+el.dataset.media]; const au = new Audio(); au.preload = 'metadata'; au.src = m.src;
     const btn = el.querySelector('.snd-play'), bar = el.querySelector('.snd-bar'), fill = bar.querySelector('i'), time = el.querySelector('.snd-time');
@@ -386,7 +386,56 @@ function wireMedia(root, items, list = players) {
     list.push({ stop: () => { el.querySelectorAll('iframe').forEach(f => f.remove()); } });
   });
 }
-$('#lightbox').addEventListener('click', () => { $('#lightbox').hidden = true; });
+/* lightbox: fit to screen, then zoom (wheel, pinch, double tap, +/−) and drag to pan. Tapping the dark backdrop closes it. */
+const LB = { s: 1, x: 0, y: 0, pts: new Map(), pinch: null, moved: false, lastTap: 0, close: false };
+const lbEl = $('#lightbox'), lbView = lbEl.querySelector('.lb-view'), lbImg = lbView.querySelector('img');
+function openLightbox(src, alt) { lbImg.src = src; lbImg.alt = alt || ''; LB.s = 1; LB.x = LB.y = 0; lbApply(); lbEl.hidden = false; }
+function closeLightbox() { lbEl.hidden = true; LB.pts.clear(); LB.pinch = null; }
+function lbBase() { return { w: lbImg.offsetWidth || 1, h: lbImg.offsetHeight || 1 }; }
+function lbMax() { return Math.max(4, (lbImg.naturalWidth || 1) / lbBase().w * 3); }
+function lbClamp() {
+  const b = lbBase(), v = lbView.getBoundingClientRect();
+  const mx = Math.max(0, (b.w * LB.s - v.width) / 2 + 60), my = Math.max(0, (b.h * LB.s - v.height) / 2 + 60);
+  LB.x = Math.max(-mx, Math.min(mx, LB.x)); LB.y = Math.max(-my, Math.min(my, LB.y));
+}
+function lbApply() { lbImg.style.transform = `translate(${LB.x}px, ${LB.y}px) scale(${LB.s})`; lbEl.classList.toggle('zoomed', LB.s > 1.01); }
+function lbZoomTo(ns, cx, cy) {
+  const v = lbView.getBoundingClientRect();
+  if (cx == null) { cx = v.left + v.width / 2; cy = v.top + v.height / 2; }
+  ns = Math.max(1, Math.min(lbMax(), ns));
+  const ox = cx - (v.left + v.width / 2), oy = cy - (v.top + v.height / 2);
+  const qx = (ox - LB.x) / LB.s, qy = (oy - LB.y) / LB.s;
+  LB.x = ox - ns * qx; LB.y = oy - ns * qy; LB.s = ns;
+  if (ns <= 1.001) LB.x = LB.y = 0;
+  lbClamp(); lbApply();
+}
+lbView.addEventListener('wheel', e => { e.preventDefault(); lbZoomTo(LB.s * Math.exp(-e.deltaY * 0.0018), e.clientX, e.clientY); }, { passive: false });
+lbView.addEventListener('pointerdown', e => {
+  lbView.setPointerCapture?.(e.pointerId); LB.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (LB.pts.size === 1) { LB.moved = false; LB.close = false; }
+  if (LB.pts.size === 2) { const [a, b] = [...LB.pts.values()]; LB.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: LB.s }; LB.moved = true; }
+});
+lbView.addEventListener('pointermove', e => {
+  const p = LB.pts.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (LB.pts.size >= 2 && LB.pinch) { const [a, b] = [...LB.pts.values()]; lbZoomTo(LB.pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / LB.pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2); return; }
+  if (Math.abs(dx) + Math.abs(dy) > 0) { if (Math.abs(dx) + Math.abs(dy) > 2) LB.moved = true; if (LB.s > 1) { LB.x += dx; LB.y += dy; lbClamp(); lbApply(); } }
+});
+const lbUp = e => {
+  if (!LB.pts.has(e.pointerId)) return;
+  LB.pts.delete(e.pointerId); if (LB.pts.size < 2) LB.pinch = null;
+  if (LB.pts.size || LB.moved || e.type === 'pointercancel') return;
+  const now = performance.now();
+  const r = lbImg.getBoundingClientRect(), onImg = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  if (onImg) { if (now - LB.lastTap < 360) { lbZoomTo(LB.s > 1.01 ? 1 : 3, e.clientX, e.clientY); LB.lastTap = 0; } else LB.lastTap = now; }
+  else if (LB.s <= 1.01) LB.close = true;   /* closed on the click that follows, so that click cannot fall through to the sheet behind */
+};
+lbView.addEventListener('pointerup', lbUp); lbView.addEventListener('pointercancel', lbUp);
+lbView.addEventListener('click', () => { if (LB.close) closeLightbox(); LB.close = false; });
+lbEl.querySelector('.lb-bar').addEventListener('click', e => {
+  const b = e.target.closest('[data-lb]'); if (!b) return;
+  ({ in: () => lbZoomTo(LB.s * 1.6), out: () => lbZoomTo(LB.s / 1.6), fit: () => lbZoomTo(1), close: closeLightbox })[b.dataset.lb]();
+});
 function clueBody(c) { return (c.html ? c.html() : '') + mediaHTML(c.media); }
 
 /* ------------------------------------------------------------------ UI */
