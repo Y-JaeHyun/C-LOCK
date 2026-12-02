@@ -19,7 +19,12 @@ const ITEMS = {
   time:    { icon: '🟢', name: '타임 스톤', from: 4, desc: '도전에 실패했을 경우 시간을 되돌려 동일한 문제로 재도전합니다. 실패 결과 화면에서 사용합니다. (스톤 1개 = 재도전 1번 · 보스 제외)' },
   soul:    { icon: '🟠', name: '소울 스톤', from: 5, desc: '1 HP와 2 LEVEL을 언제든지 상호 교환합니다. 상단의 스톤을 눌러 방향을 고르세요. (스톤 1개 = 교환 1번)' },
   chronos: { icon: '⏳', name: '크로노스의 눈', from: 6, desc: '원래는 배역 2명의 Level·순위를 알게 되는 스톤입니다. 혼자 하는 웹판에서는 다음 보스에 실패해도 그 보스의 보상 아이템을 받습니다. (보스 실패 시 자동 사용 · 스톤 1개 = 1번)' },
+  box:     { icon: '📦', name: '슈뢰딩거의 상자', from: 8, desc: '8단계 보스 결과로 받는 상자입니다. 성공하면 희망편, 실패하면 절망편. 9단계 보스 직전에 상자를 열지(YES) 말지(NO) 고릅니다.' },
   caesar:  { icon: '☀️', name: '카이사르의 달력', from: 7, desc: '특정 테마 도전 전에 사용을 선언하고 성공하면, 그 테마의 1~6단계 도전 결과를 모두 패스로 바꿉니다. (실패 −1도, 성공 +1도 0이 됨 · 스톤 1개 = 1번 · 보스 제외)' },
+};
+const BOX_TXT = {
+  hope: '희망편 · 9단계 보스 직전에 고릅니다. YES: 지옥의 룰렛에 도전하면 보스 성공 처리 + 룰렛 재도전 1회 · NO: 9단계 보스 패스 처리',
+  despair: '절망편 · 9단계 보스 직전에 고릅니다. YES: 지옥의 룰렛에 도전하면 보스 패스 처리 · NO: 9단계 보스 실패 처리',
 };
 const R_LABEL = { success: '성공', fail: '실패', pass: '패스', shield: '방패 (패스)', space: '스페이스 스톤 (패스)' };
 
@@ -82,6 +87,7 @@ document.addEventListener('click', e => {
   const canSoul = k === 'soul' && S.items.soul > 0 && !S.out && view !== 'play' && view !== 'count';
   modal(`<h3>${it.icon} ${esc(it.name)} <small style="color:var(--gold)">× ${S.items[k]}</small></h3><p>${esc(it.desc)}</p>
     ${k === 'potion' && S.hp >= HP_MAX ? '<p class="hint">HP가 최대(5)라 지금은 쓸 수 없습니다.</p>' : ''}
+    ${k === 'box' && S.boxKind ? `<p class="hint">📦 ${esc(BOX_TXT[S.boxKind])}</p>` : ''}
     ${canSoul ? `<p class="hint">지금 HP ${S.hp} · Level ${S.level > 0 ? '+' : ''}${S.level}</p>` : ''}
     <div class="btns">${canDrink ? '<button class="btn go" type="button" data-act="drink">지금 사용 (HP +1)</button>' : ''}
       ${canSoul ? `<button class="btn go" type="button" data-act="hp2lv" ${S.hp > 1 ? '' : 'disabled'}>HP 1 → Level +2</button><button class="btn go" type="button" data-act="lv2hp" ${S.hp < HP_MAX ? '' : 'disabled'}>Level 2 → HP +1</button>` : ''}
@@ -285,6 +291,9 @@ function preview(t, m) {
     case 'updown': return `<p class="q big">1~${m.max} 숨은 숫자 하나 · ${m.tries}번 안에 맞히기</p><p class="q">내 숫자가 작으면 UP, 크면 DOWN</p>`;
     case 'oneline': return `<p class="q">모든 선을 한 번씩만 지나 한 번에 그리기</p>${olSVG(m.rounds[(S.cur && S.cur.pick) || 0])}`;
     case 'gobackjump': return `<p class="q big">369 대신 고 · 백 · 점프 · 내 차례 ${m.turns}번 버티기</p><p class="q">고: 그대로 · 백: 방향 반대 · 점프: 다음 숫자 건너뜀 · 차례당 ${m.turnTime}초</p>`;
+    case 'dicesum': return `<p class="q big">${m.count}~${m.count * 6} 중 숫자 ${m.pick}개를 고른 뒤 주사위 ${m.count}개를 굴립니다</p><p class="q">합이 고른 숫자면 성공</p>`;
+    case 'pyramid': return `<p class="q">Target <b class="tgt">${m.target}</b> · 칸 3개를 골라 만드는 조합 ${m.need}개 모두 찾기</p>${pyrHTML(m, true)}`;
+    case 'pongdang': return `<p class="q">${[...m.phrase].join('-')}</p><p class="q big">제시어 X- → 다음 음절 · -X → 이전 음절 · ${m.need}번 연속</p>`;
     case 'fivecode': return `<p class="q big">숫자 5개를 말하면 결과값을 알려 줍니다 · 최대 ${m.queries}번</p><p class="q">숨은 규칙을 찾아 테스트 ${m.tests}줄의 결과값을 모두 맞히면 성공</p>`;
     case 'chosung': return `<div class="cho">${esc(m.chosung)}</div>`;
     case 'order': return `${m.html}<div class="pick">${m.items.map(x => `<button type="button" disabled style="opacity:1">${esc(x)}</button>`).join('')}</div>`;
@@ -372,6 +381,20 @@ SCREENS.play = t => {
       <div class="pick" id="dpick">${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
       <div class="die" id="die" aria-live="polite">${dieFace(0)}</div>
       <div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="roll" disabled>굴리기 <small id="dleft">${m.pick}개 더 고르세요</small></button></div></div>`;
+    case 'dicesum': return `${head}<div class="card qcard">${tag}<p class="q big">주사위 ${m.count}개의 합으로 나올 숫자 ${m.pick}개를 고르세요</p>
+      <div class="pick sumpick" id="dpick">${Array.from({ length: m.count * 5 + 1 }, (_, i) => i + m.count).map(n => `<button type="button" data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
+      <div class="dice3" id="dice3">${Array.from({ length: m.count }, () => `<div class="die">${dieFace(0)}</div>`).join('')}</div><p class="dsum" id="dsum">&nbsp;</p>
+      <div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="roll" disabled>굴리기 <small id="dleft">${m.pick}개 더 고르세요</small></button></div></div>`;
+    case 'pyramid': return `${head}<div class="card qcard">${tag}<p class="q">칸 3개를 순서대로 골라 <b class="tgt">${m.target}</b> 만들기 · 가능한 조합 <b>${m.need}개</b>를 모두</p>
+      ${pyrHTML(m)}<div class="pyr-now" id="pyrNow">칸을 순서대로 3개 누르세요</div>
+      <div class="btns" style="justify-content:center"><button class="btn ghost" type="button" id="pyrClr">지우기</button><button class="btn go" type="button" id="pyrGo" disabled>제출</button></div>
+      <div class="found" id="found"></div><p class="hint">첫 칸의 부호는 무시 · × ÷ 먼저 계산 · 같은 칸 두 번 금지 · 틀린 조합을 내면 실패</p></div>`;
+    case 'pongdang': return `${head}<div class="card qcard">${tag}<p class="q pd-phrase">${[...m.phrase].join('-')}</p>
+      <div class="pd-now"><small id="pdHint">준비</small><b id="pdQ">…</b></div><div class="pd-dots" id="pdDots">${Array.from({ length: m.need }, () => '<i></i>').join('')}</div>
+      <div class="pd-btns" id="pdBtns">${[...new Set(m.phrase)].map(x => `<button class="btn" type="button" data-s="${x}">${x}</button>`).join('')}</div>
+      <p class="hint">X- 이면 다음 음절, -X 이면 이전 음절 · 답이 둘이면 둘 다 누르기 · 제시어마다 ${m.turnTime}초</p></div>`;
+    case 'timerace': return `${head}<div class="card qcard">${tag}<p class="q">${m.tasks.length}개 미션을 <b>${m.time}초</b> 안에 모두 완수 · 순서 자유 · 다시 제출하면 마지막 것만 인정</p></div>
+      ${m.tasks.map((k, i) => `<div class="card tr-card" id="tr${i}"><div class="tr-h"><b>${esc(k.key)}</b><span class="tr-st" id="trS${i}">${k.type === 'spin' ? '아직 안 돌림' : '미제출'}</span></div>${trBody(k, i)}</div>`).join('')}`;
     case 'updown': return `${head}<div class="card qcard">${tag}<p class="q">1~${m.max} 중 숨은 숫자 하나 · <b>${m.tries}번</b> 안에 맞히기</p>
       <div class="ud-log" id="udLog"><span class="ph">아직 부른 숫자가 없습니다</span></div>
       <form class="answer" id="af" autocomplete="off"><input id="ans" inputmode="numeric" maxlength="3" placeholder="1~${m.max}" aria-label="숫자" enterkeyhint="done"><button class="btn go" type="submit">확인 <small id="udLeft">${m.tries}번 남음</small></button></form>
@@ -422,6 +445,15 @@ SCREENS.play = t => {
     default: return `${head}<div class="card qcard">${tag}${m.html}${answerBox(m.placeholder || '정답', '제출')}${m.once ? '<p class="hint">한 번 틀리면 실패입니다.</p>' : ''}</div>`;
   }
 };
+const pyrHTML = (m, still) => `<div class="pyr">${[...new Set(m.cells.map(c => c.row))].map(r => `<div class="pyr-row">${m.cells.map((c, i) => c.row !== r ? '' : `<${still ? 'div' : 'button type="button"'} class="hex" data-i="${i}"><small>${c.id}</small>${c.op} ${c.n}</${still ? 'div' : 'button'}>`).join('')}</div>`).join('')}</div>`;
+/* TIME RACE panels: spin (roulette until success), order, typing, answer */
+const trBody = (k, i) => {
+  const form = (ph, im) => `<form class="answer tr-ans" data-i="${i}" autocomplete="off"><input placeholder="${esc(ph)}" aria-label="${esc(k.key)} 답" ${im ? `inputmode="${im}"` : ''} enterkeyhint="done"><button class="btn go" type="submit">제출</button></form>`;
+  if (k.type === 'spin') return `<p class="q">성공 ${k.win} · 실패 ${k.lose} 룰렛 · 성공이 나올 때까지</p><div class="tr-wheel">${wheelSVG(k)}</div><div class="btns" style="justify-content:center"><button class="btn go" type="button" id="trSpin">돌리기</button></div>`;
+  if (k.type === 'order') return `${k.html}<div class="pick" id="trPick">${k.items.map((x, j) => `<button type="button" data-j="${j}">${esc(x)}</button>`).join('')}</div><div class="picked" id="trPicked"><span class="ph">순서대로 누르세요</span></div><div class="btns" style="justify-content:center"><button class="btn" type="button" id="trOclr">다시 고르기</button><button class="btn go" type="button" id="trOgo" disabled>제출</button></div>`;
+  if (k.type === 'typing') return `<p class="q">아래 문장을 그대로</p><div class="target">${esc(k.text)}</div>${form('문장 입력')}`;
+  return `${k.html}${form(k.placeholder || '정답', k.numeric ? 'decimal' : '')}`;
+};
 const olPos = (g, i) => [12 + (i % g.C) * 28, 12 + Math.floor(i / g.C) * 28];
 const olSVG = (g, live) => `<svg class="olsvg" viewBox="0 0 ${24 + (g.C - 1) * 28} ${24 + (g.R - 1) * 28}" role="img" aria-label="점 ${g.R * g.C}개, 선 ${g.E.length}개 한붓그리기 도형">${g.E.map(([a, b]) => { const [x1, y1] = olPos(g, a), [x2, y2] = olPos(g, b); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" data-k="${a < b ? `${a}-${b}` : `${b}-${a}`}"/>`; }).join('')}${Array.from({ length: g.R * g.C }, (_, i) => { const [x, y] = olPos(g, i); return `<circle class="nd" cx="${x}" cy="${y}" r="${live ? 4.2 : 3.4}" data-n="${i}"/>`; }).join('')}</svg>`;
 const answerBox = (ph, label) => `<form class="answer" id="af" autocomplete="off"><input id="ans" placeholder="${esc(ph)}" aria-label="${esc(ph)}" enterkeyhint="done"><button class="btn go" type="submit">${label}</button></form>`;
@@ -435,6 +467,8 @@ BIND.play = t => {
     if (inp && inp.value.trim() && (m.kind === 'answer' || m.kind === 'chosung')) return judge(t, inp.value, true);
     if (inp && inp.value.trim() && m.kind === 'endword' && endwordOK(m, inp.value) === true) return end(t, 'success', `시간 종료 직전 「${norm(inp.value)}」`);
     if (m.kind === 'category' && PLAY.category.last && PLAY.category.last(true)) return;
+    if (m.kind === 'pyramid') return end(t, 'fail', `시간 초과 · 찾은 조합 ${PLAY.pyramid.n()}/${m.need}`);
+    if (m.kind === 'timerace') return end(t, 'fail', `시간 초과 · ${PLAY.timerace.report()}`);
     if (m.kind === 'multi' && PLAY.multi.grade && PLAY.multi.grade().every(Boolean)) return end(t, 'success', '시간 종료 직전 정답');
     if (m.kind === 'fivecode') { if ([...document.querySelectorAll('#fcTests input')].every(x => /^\d+$/.test(x.value.trim()))) return PLAY.fivecode.grade(true); return end(t, 'fail', '시간 초과'); }
     if (m.kind === 'seaturtle' && inp && inp.value.trim() && PLAY.seaturtle.score(inp.value).length >= m.need) return end(t, 'success', '시간 종료 직전 제출');
@@ -627,6 +661,130 @@ const PLAY = {
       capTurn();
     };
     draw(); if (m.first === 'me') playerTurn(); else capTurn();
+  },
+  dicesum(t, m) {
+    const chosen = new Set();
+    $('#dpick').onclick = e => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return; const n = +b.dataset.n;
+      if (chosen.has(n)) chosen.delete(n); else if (chosen.size < m.pick) chosen.add(n);
+      document.querySelectorAll('#dpick button').forEach(x => x.setAttribute('aria-pressed', chosen.has(+x.dataset.n)));
+      const left = m.pick - chosen.size; $('#roll').disabled = left > 0;
+      $('#dleft').textContent = left > 0 ? `${left}개 더 고르세요` : `고른 숫자: ${[...chosen].sort((a, b) => a - b).join(', ')}`;
+    };
+    $('#roll').onclick = e => {
+      e.currentTarget.disabled = true; document.querySelectorAll('#dpick button').forEach(x => { x.disabled = true; });
+      const final = Array.from({ length: m.count }, () => rand(6) + 1), dice = [...document.querySelectorAll('#dice3 .die')]; let k = 0;
+      dice.forEach(d => d.classList.add('rolling'));
+      const spin = () => {
+        if (finished || !$('#dice3')) return;
+        if (k++ < 14) { dice.forEach(d => { d.innerHTML = dieFace(rand(6) + 1); }); return setTimeout(spin, 60 + k * 9); }
+        dice.forEach((d, i) => { d.classList.remove('rolling'); d.innerHTML = dieFace(final[i]); });
+        const sum = final.reduce((a, x) => a + x, 0), win = chosen.has(sum);
+        $('#dsum').innerHTML = `${final.join(' + ')} = <b>${sum}</b>`;
+        setTimeout(() => end(t, win ? 'success' : 'fail', `주사위 ${final.join(' · ')} = ${sum} · 고른 숫자 ${[...chosen].sort((a, b) => a - b).join(', ')}`), 900);
+      };
+      spin();
+    };
+  },
+  pyramid(t, m) {
+    /* first cell's sign is ignored; × ÷ before + − */
+    const calc = ix => {
+      const st = [m.cells[ix[0]].n], so = [];
+      ix.slice(1).forEach(i => { const { op, n } = m.cells[i]; if (op === '×') st.push(st.pop() * n); else if (op === '÷') st.push(st.pop() / n); else { so.push(op); st.push(n); } });
+      return st.reduce((a, x, k) => k === 0 ? x : so[k - 1] === '+' ? a + x : a - x, 0);
+    };
+    const expr = ix => ix.map((i, k) => (k ? `${m.cells[i].op} ` : '') + m.cells[i].n).join(' ');
+    const sel = [], found = [];
+    const draw = () => {
+      document.querySelectorAll('#pyr .hex, .pyr .hex').forEach(b => { const k = sel.indexOf(+b.dataset.i); b.classList.toggle('on', k >= 0); b.dataset.k = k >= 0 ? k + 1 : ''; });
+      $('#pyrNow').innerHTML = sel.length ? `<b>${sel.map(i => m.cells[i].id).join(' ')}</b> · ${expr(sel)}${sel.length === 3 ? ` = ${fmtNum(calc(sel))}` : ''}` : '칸을 순서대로 3개 누르세요';
+      $('#pyrGo').disabled = sel.length !== 3;
+      $('#found').innerHTML = found.map(f => `<span>${f}</span>`).join('') + Array.from({ length: m.need - found.length }, () => '<span class="need">?</span>').join('');
+    };
+    document.querySelector('.pyr').onclick = e => {
+      const b = e.target.closest('.hex'); if (!b || finished) return; const i = +b.dataset.i, k = sel.indexOf(i);
+      if (k >= 0) sel.splice(k); else if (sel.length < 3) sel.push(i);
+      draw();
+    };
+    $('#pyrClr').onclick = () => { sel.length = 0; draw(); };
+    $('#pyrGo').onclick = () => {
+      if (finished || sel.length !== 3) return;
+      const key = sel.map(i => m.cells[i].id).join(''), v = calc(sel);
+      if (found.includes(key)) { toast('이미 찾은 조합입니다.'); sel.length = 0; return draw(); }
+      if (Math.abs(v - m.target) > 1e-9) return end(t, 'fail', `${key} = ${expr(sel)} = ${fmtNum(v)} · 찾은 조합 ${found.length}/${m.need}`);
+      found.push(key); sel.length = 0; draw(); toast(`${key} ✓ (${found.length}/${m.need})`);
+      if (found.length >= m.need) end(t, 'success', `찾은 조합 ${found.join(', ')}`);
+    };
+    PLAY.pyramid.n = () => found.length;
+    draw();
+  },
+  pongdang(t, m) {
+    const ph = [...m.phrase], nx = {}, pv = {};
+    ph.forEach((x, i) => { if (i < ph.length - 1) (nx[x] = nx[x] || new Set()).add(ph[i + 1]); if (i > 0) (pv[x] = pv[x] || new Set()).add(ph[i - 1]); });
+    const Q = [...Object.keys(nx).map(x => ({ x, d: 'next', a: nx[x] })), ...Object.keys(pv).map(x => ({ x, d: 'prev', a: pv[x] }))];
+    const label = q => q.d === 'next' ? `${q.x}-` : `-${q.x}`;
+    let ok = 0, cur = null, last = null; const got = new Set();
+    const ask = () => {
+      if (finished || view !== 'play') return;
+      let q; do { q = Q[rand(Q.length)]; } while (q === last);
+      last = cur = q; got.clear();
+      document.querySelectorAll('#pdBtns .btn').forEach(b => b.classList.remove('on'));
+      $('#pdQ').textContent = label(q); $('#pdHint').textContent = q.d === 'next' ? '다음 음절은?' : '이전 음절은?';
+      if (!powered()) runTimer(m.turnTime, () => end(t, 'fail', `시간 초과 · ${label(q)} → ${[...q.a].join(', ')}${got.size ? ` (${[...got].join(', ')}만 누름)` : ''}`));
+    };
+    $('#pdBtns').onclick = e => {
+      const b = e.target.closest('[data-s]'); if (!b || finished || !cur) return; const x = b.dataset.s;
+      if (!cur.a.has(x)) { stopTimer(); return end(t, 'fail', `${label(cur)} → ${[...cur.a].join(', ')} (${x} 누름)`); }
+      got.add(x); b.classList.add('on');
+      if (got.size < cur.a.size) return;
+      stopTimer(); ok++; cur = null;
+      document.querySelectorAll('#pdDots i').forEach((d, i) => d.classList.toggle('on', i < ok));
+      if (ok >= m.need) return end(t, 'success', `${m.need}번 연속 성공`);
+      setTimeout(ask, 250);
+    };
+    PLAY.pongdang.cur = () => cur;
+    ask();
+  },
+  timerace(t, m) {
+    const st = m.tasks.map(() => null); /* null = not yet, true/false = last submission correct */
+    const mark = (i, txt) => { st[i] !== null && ($(`#trS${i}`).textContent = txt); $(`#tr${i}`).classList.toggle('sent', st[i] !== null); if (st.every(Boolean)) end(t, 'success', m.tasks.map(k => `${k.key} ✓`).join(' · ')); };
+    PLAY.timerace.report = () => m.tasks.map((k, i) => `${k.key} ${st[i] === true ? '✓' : st[i] === false ? '✗' : '미제출'}`).join(' · ');
+    m.tasks.forEach((k, i) => {
+      if (k.type === 'spin') {
+        const btn = $('#trSpin'); let busy = false;
+        btn.onclick = () => {
+          if (busy || finished || st[i]) return; busy = true; btn.disabled = true;
+          const n = k.win + k.lose, j = rand(n), seg = 360 / n, win = j < k.win, svg = $(`#tr${i} svg`);
+          const base = (+svg.dataset.deg || 0) + 360 * 3, deg = base + (360 - ((base % 360) + j * seg + seg / 2) % 360) + (rand(60) - 30) / 100 * seg;
+          svg.dataset.deg = deg; svg.style.transform = `rotate(${deg}deg)`;
+          setTimeout(() => {
+            if (finished || !$(`#tr${i}`)) return; busy = false;
+            st[i] = win ? true : st[i]; $(`#trS${i}`).textContent = win ? '성공 ✓' : '실패 · 다시 돌리세요';
+            $(`#tr${i}`).classList.toggle('sent', win); btn.disabled = win; if (win) mark(i, '성공 ✓');
+          }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 700 : 1900);
+        };
+      } else if (k.type === 'order') {
+        const picked = [];
+        const draw = () => {
+          $('#trPicked').innerHTML = picked.length ? picked.map((j, n) => `<button type="button" data-n="${n}"><b>${n + 1}</b>${esc(k.items[j])}</button>`).join('') : '<span class="ph">순서대로 누르세요</span>';
+          document.querySelectorAll('#trPick button').forEach(b => { b.disabled = picked.includes(+b.dataset.j); });
+          $('#trOgo').disabled = picked.length !== k.items.length;
+        };
+        $('#trPick').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; picked.push(+b.dataset.j); draw(); };
+        $('#trPicked').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; picked.splice(+b.dataset.n, 1); draw(); };
+        $('#trOclr').onclick = () => { picked.length = 0; draw(); };
+        $('#trOgo').onclick = () => { if (finished) return; st[i] = k.hash === hash(picked.map(j => k.items[j]).join('|')); mark(i, `제출함 · ${picked.map(j => k.items[j]).join(' → ')}`); };
+      } else {
+        const f = document.querySelector(`.tr-ans[data-i="${i}"]`), inp = f.querySelector('input');
+        if (k.type === 'typing') { inp.addEventListener('paste', e => { e.preventDefault(); toast('붙여넣기는 사용할 수 없습니다.'); }); inp.addEventListener('drop', e => e.preventDefault()); }
+        f.onsubmit = e => {
+          e.preventDefault(); if (finished || !inp.value.trim()) return;
+          if (k.type === 'typing') st[i] = inp.value.replace(/\s+/g, ' ').trim() === k.text.replace(/\s+/g, ' ').trim();
+          else { let v = norm(inp.value); if (k.numeric) { const d = v.match(/-?\d+(\.\d+)?/); v = d ? d[0] : v; } st[i] = [].concat(k.hash).includes(hash(v)); }
+          mark(i, '제출함'); inp.blur();
+        };
+      }
+    });
   },
   updown(t, m) {
     const target = 1 + rand(m.max), inp = $('#ans'), lg = $('#udLog'); let left = m.tries, over = false;
@@ -1153,6 +1311,7 @@ function end(t, outcome, why) {
   record(t, r, delta);
   if (mind && r === 'success') week().results[t].mind = true;
   if (chronosPaid) week().results[t].chronos = true;
+  if (boss && STAGES[S.stage].bossReward === 'box') { S.items.box = 1; S.boxKind = r === 'success' || chronosPaid ? 'hope' : 'despair'; log(`슈뢰딩거의 상자 · ${S.boxKind === 'hope' ? '희망편' : '절망편'}`); }
   if (caesar && r === 'success') {
     let n = 0, d = 0;
     for (let k = 1; k <= 6; k++) { const x = S.weeks[k] && S.weeks[k].results[t]; if (x && (x.r === 'success' || x.r === 'fail')) { d -= x.delta || 0; x.r = 'pass'; x.delta = 0; x.caesar = true; n++; } }
@@ -1178,10 +1337,11 @@ SCREENS.result = ({ t, r, why }) => {
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'category') { const rd = m.rounds[(wr && wr.pick) || 0]; reveal = `<div class="reveal">${esc(rd.topic)} 예 <b>${esc(rd.words.slice(0, 6).join(', '))}</b> 외 ${rd.words.length - 6}개</div>`; }
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'hanoi') reveal = `<div class="reveal">${m.lens.map((n, i) => `${i + 1}번(${n}글자) 예 <b>${esc(m.words.filter(w => [...w].length === n).slice(0, 3).join(', '))}</b>`).join('<br>')}</div>`;
   const reward = boss && (r === 'success' || (wr && wr.chronos)) ? (() => { const k = STAGES[S.stage].bossReward; return `<p class="note">${r === 'success' ? '' : '⏳ 크로노스의 눈 덕분에 '}${ITEMS[k].icon} <b>${ITEMS[k].name}</b> 획득 — ${esc(ITEMS[k].desc)}</p>`; })() : '';
+  const box = boss && STAGES[S.stage].bossReward === 'box' && S.boxKind ? `<p class="note">📦 <b>슈뢰딩거의 상자</b> ${esc(BOX_TXT[S.boxKind])}</p>` : '';
   const cz = wr && wr.caesar ? `<p class="note">☀️ 카이사르의 달력 · 1~6단계 ${esc(t)} 결과 ${wr.caesar.n}개를 패스로 바꿨습니다 (Level ${wr.caesar.d >= 0 ? '+' : ''}${wr.caesar.d})</p>` : '';
   const last = S.idx >= 10;
   return `<div class="card result ${r}"><div class="eyebrow">${S.stage}단계 · ${t}</div><div class="word">${big}</div>
-    <div class="delta">${deltaTxt}</div>${why ? `<p class="why">${esc(why)}</p>` : ''}${reveal}${reward}${cz}
+    <div class="delta">${deltaTxt}</div>${why ? `<p class="why">${esc(why)}</p>` : ''}${reveal}${box || reward}${cz}
     ${S.out ? '<p class="note">HP가 0이 되었습니다.</p>' : ''}
     <div class="btns">${canTime ? `<button class="btn" type="button" id="useTime">🟢 타임 스톤 · 같은 문제 재도전 <small>(${S.items.time})</small></button>` : ''}${canSpace ? `<button class="btn" type="button" id="useSpace">🔷 스페이스 스톤 사용 <small>(${S.items.space})</small></button>` : ''}
       <button class="btn go big" type="button" id="next">${S.out ? '결과 보기' : last ? '단계 결산' : '다음 미션'}</button></div></div>`;

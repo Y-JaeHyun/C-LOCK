@@ -431,6 +431,48 @@ h1, h2, h3 { margin: 0; }
 .multi input { height: 52px; border-radius: 12px; border: 2px solid var(--line-2); background: var(--bg-2); color: var(--text); font-size: 20px; padding: 0 14px; min-width: 0; }
 .multi input:focus { outline: none; border-color: var(--cyan); }
 .multi .btn { min-height: 56px; }
+
+/* 8단계: 주사위 합 · 수식 피라미드 · 워들 · 퐁당퐁당 · TIME RACE */
+.sumpick { gap: 6px; }
+.sumpick button { min-width: 0; width: 52px; min-height: 48px; padding: 0; font-size: 17px; font-family: var(--f-mono); }
+.sumpick button[aria-pressed="true"], .pick button[aria-pressed="true"] { border-color: var(--cyan); background: rgba(61,224,255,.16); color: var(--cyan); }
+.dice3 { display: flex; justify-content: center; gap: 12px; }
+.dice3 .die { width: 84px; height: 84px; margin: 18px 0 0; border-radius: 18px; }
+.dice3 .pips { grid-template-columns: repeat(3, 15px); grid-template-rows: repeat(3, 15px); gap: 6px; }
+.dice3 .die span { font-size: 36px; }
+.dsum { font-family: var(--f-mono); font-size: 20px; margin: 10px 0 0; } .dsum b { color: var(--gold); font-size: 26px; }
+.pyr { margin: 14px auto 6px; display: grid; gap: 4px; justify-items: center; }
+.pyr-row { display: flex; gap: 6px; }
+.pyr .hex { position: relative; width: 70px; height: 66px; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); background: #ebe6dc; color: #1a1a24; border: 0; font: 700 19px/1 var(--f-mono); display: grid; place-items: center; padding-top: 8px; cursor: pointer; }
+.pyr div.hex { cursor: default; }
+.pyr .hex small { position: absolute; top: 7px; left: 0; right: 0; font-size: 11px; color: #8a7a4c; }
+.pyr .hex.on { background: var(--cyan); }
+.pyr .hex.on::after { content: attr(data-k); position: absolute; bottom: 6px; left: 0; right: 0; font-size: 11px; color: #062a33; }
+.pyr-now { min-height: 28px; margin-top: 8px; font-family: var(--f-mono); font-size: 18px; } .pyr-now b { color: var(--cyan); margin-right: 4px; }
+.wd { display: inline-grid; gap: 6px; margin-top: 12px; }
+.wd-row { display: flex; align-items: center; gap: 5px; }
+.wd-row i { width: 30px; height: 30px; border-radius: 50%; display: inline-block; }
+.wd-row .wd-k { background: #30343c; border: 1px solid var(--line-2); } .wd-row .wd-y { background: #f6c955; } .wd-row .wd-g { background: #79b05a; }
+.wd-row span { margin-left: 8px; font-size: 22px; font-weight: 700; min-width: 80px; text-align: left; }
+.pd-phrase { font-family: var(--f-mono); font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.pd-now { margin-top: 10px; } .pd-now small { display: block; font-size: 13px; color: var(--muted); }
+.pd-now b { font-family: var(--f-logo); font-weight: 400; font-size: clamp(56px, 15vw, 84px); line-height: 1.1; color: var(--gold); }
+.pd-dots { display: flex; justify-content: center; gap: 8px; margin: 6px 0 4px; }
+.pd-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line-2); } .pd-dots i.on { background: var(--ok); border-color: var(--ok); }
+.pd-btns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.pd-btns .btn { min-height: 56px; font-size: 22px; }
+.pd-btns .btn.on { border-color: var(--ok); color: var(--ok); background: rgba(79,224,138,.14); }
+.tr-card { margin-top: 12px; padding: 14px 16px; text-align: center; }
+.tr-card.sent { border-color: var(--line-2); }
+.tr-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.tr-h b { font-size: 18px; color: var(--gold); }
+.tr-st { font-size: 13px; color: var(--muted); padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line-2); }
+.tr-card.sent .tr-st { color: var(--cyan); border-color: var(--cyan); }
+.tr-wheel .wheel-wrap { width: min(160px, 44vw); margin-top: 8px; }
+.tr-wheel .wheel-wrap svg { transition-duration: 1.7s; }
+.tr-card .answer { margin-top: 12px; } .tr-card .answer input { height: 52px; font-size: 18px; }
+.tr-card .target { font-size: 17px; }
+.tr-card .pick { margin-top: 10px; } .tr-card .pick button { min-width: 0; padding: 0 14px; min-height: 48px; font-size: 16px; }
 </style>
 </head>
 <body>
@@ -456,6 +498,7 @@ h1, h2, h3 { margin: 0; }
 <script src="stage5.js"></script>
 <script src="stage6.js"></script>
 <script src="stage7.js"></script>
+<script src="stage8.js"></script>
 <script src="s90.js"></script>
 </body>
 </html>
