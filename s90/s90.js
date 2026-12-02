@@ -323,11 +323,12 @@ function challenge(t, extra) {
   const pick = S.cur && S.cur.type === t && S.cur.pick != null ? S.cur.pick : (m.rounds ? rand(m.rounds.length) : null);
   S.cur = { type: t, shield: !boss && declare.shield && S.items.shield > 0, mind: !boss && declare.mind && S.items.mind > 0,
     power: !boss && declare.power && S.items.power > 0 && timed(m), caesar: !boss && declare.caesar && S.items.caesar > 0, pick, live: true };
-  if (extra) Object.assign(S.cur, extra);
   if (S.cur.caesar) { S.items.caesar--; log(`${t}: 카이사르의 달력 선언`); }
   if (S.cur.shield) { S.items.shield--; log(`${t}: 방패 선언`); }
   if (S.cur.mind) { S.items.mind--; log(`${t}: 마인드 스톤 선언`); }
   if (S.cur.power) { S.items.power--; log(`${t}: 파워 스톤 선언`); }
+  /* extra flags (box choice, stones kept by a time-stone rewind) are already paid for */
+  if (extra) Object.assign(S.cur, extra);
   declare = { shield: false, mind: false, power: false, caesar: false };
   save(); go('count', t);
 }
@@ -1494,10 +1495,12 @@ function record(t, r, delta) { week().results[t] = { r, delta, at: Date.now() };
 function end(t, outcome, why) {
   if (finished) return; finished = true; stopTimer();
   const boss = t === BOSS, shield = S.cur && S.cur.shield, mind = S.cur && S.cur.mind, caesar = S.cur && S.cur.caesar, pick = S.cur ? S.cur.pick : null;
-  let r = outcome, delta = 0, chronosPaid = false;
+  /* stones declared for this attempt; a time-stone rewind replays them without spending them again */
+  const decl = S.cur ? { mind: !!S.cur.mind, power: !!S.cur.power, caesar: !!S.cur.caesar } : null;
+  let r = outcome, delta = 0, chronosPaid = false, mindMax = false;
   const k = STAGES[S.stage].bossReward;
   if (outcome === 'pass') r = 'pass';
-  else if (outcome === 'success' && mind && !boss) { heal(1, `${t} 성공 · 마인드 스톤`); S.stats.normalWin++; }
+  else if (outcome === 'success' && mind && !boss) { mindMax = S.hp >= HP_MAX; heal(1, `${t} 성공 · 마인드 스톤`); S.stats.normalWin++; }
   else if (outcome === 'success') {
     delta = 1; S.level += 1;
     if (boss) { S.stats.bossWin++; heal(1, '보스 성공'); if (k) { S.items[k] = (S.items[k] || 0) + 1; log(`보스 성공 · ${ITEMS[k].name} 획득`); } }
@@ -1512,7 +1515,8 @@ function end(t, outcome, why) {
   }
   log(`${t}: ${R_LABEL[r]}${why ? ' · ' + why : ''}`);
   record(t, r, delta);
-  if (mind && r === 'success') week().results[t].mind = true;
+  if (mind && r === 'success') week().results[t].mind = mindMax ? 'max' : true;
+  if (r === 'fail' && !boss && decl && (decl.mind || decl.power || decl.caesar)) week().results[t].decl = decl;
   if (chronosPaid) week().results[t].chronos = true;
   if (boss && STAGES[S.stage].bossReward === 'box') { S.items.box = 1; S.boxKind = r === 'success' || chronosPaid ? 'hope' : 'despair'; log(`슈뢰딩거의 상자 · ${S.boxKind === 'hope' ? '희망편' : '절망편'}`); }
   if (caesar && r === 'success') applyCaesar(t, week().results[t]);
@@ -1526,7 +1530,7 @@ SCREENS.result = ({ t, r, why }) => {
   const m = mission(t), boss = t === BOSS, wr = week().results[t];
   const big = { success: 'SUCCESS', fail: 'FAIL', pass: 'PASS', shield: 'SAFE', space: 'PASS', hunmin: 'START' }[r];
   const delta = { success: boss ? '+1 Level · +1 HP' : '+1 Level', fail: boss ? '−1 Level · −1 HP' : '−1 Level', pass: 'Level 변화 없음', shield: '🛡️ 방패로 패스 처리 · Level 변화 없음', space: '🔷 실패 무효 · 패스 처리', hunmin: '보스가 끝날 때까지 외래어 금지' }[r];
-  const deltaTxt = wr && wr.mind && r === 'success' ? '🟡 마인드 스톤 · +1 HP (Level 대신)' : delta;
+  const deltaTxt = wr && wr.mind && r === 'success' ? (wr.mind === 'max' ? '🟡 마인드 스톤 · HP가 이미 최대라 변화 없음 (Level 대신)' : '🟡 마인드 스톤 · +1 HP (Level 대신)') : delta;
   const canSpace = r === 'fail' && !boss && S.items.space > 0 && wr && wr.r === 'fail';
   const canTime = r === 'fail' && !boss && S.items.time > 0 && wr && wr.r === 'fail';
   let reveal = '';
@@ -1562,7 +1566,10 @@ BIND.result = ({ t }) => {
     /* rewind: undo the failure, then run the same mission (same drawn word/topic) again */
     S.items.time--; S.level += 1; S.stats.normalFail--; delete week().results[t];
     S.idx = seq().indexOf(t); S.cur = { type: t, pick: wr.pick != null ? wr.pick : null };
-    log(`${t}: 타임 스톤으로 재도전`); save(); toast('🟢 시간을 되돌립니다. 같은 문제로 재도전!'); challenge(t);
+    /* the stones declared for the failed attempt were already spent: the rewound attempt keeps them */
+    const keep = wr.decl ? { mind: wr.decl.mind, power: wr.decl.power && timed(mission(t)), caesar: wr.decl.caesar } : null;
+    const kept = keep ? [keep.mind && '🟡 마인드', keep.power && '🟣 파워', keep.caesar && '☀️ 카이사르'].filter(Boolean).join(' · ') : '';
+    log(`${t}: 타임 스톤으로 재도전${kept ? ` (${kept} 유지)` : ''}`); save(); toast(`🟢 시간을 되돌립니다. 같은 문제로 재도전!${kept ? ` (${kept} 유지)` : ''}`); challenge(t, keep);
   };
   const sp = $('#useSpace');
   if (sp) sp.onclick = () => {
