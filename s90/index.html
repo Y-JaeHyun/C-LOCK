@@ -473,6 +473,68 @@ h1, h2, h3 { margin: 0; }
 .tr-card .answer { margin-top: 12px; } .tr-card .answer input { height: 52px; font-size: 18px; }
 .tr-card .target { font-size: 17px; }
 .tr-card .pick { margin-top: 10px; } .tr-card .pick button { min-width: 0; padding: 0 14px; min-height: 48px; font-size: 16px; }
+
+/* ---- 9단계: 가상 로또 · 추 무게 · 볼링 점수표 · 조합 트렌스레터 · 훈민정음 · 지옥의 룰렛 */
+.lt-sets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 460px; margin: 14px auto 0; }
+.lt-sets button { min-height: 56px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text); cursor: pointer; font: inherit; font-size: 13px; padding: 4px 2px; display: grid; gap: 2px; align-content: center; min-width: 0; }
+.lt-sets button small { font-family: var(--f-mono); font-size: 10px; color: var(--muted); line-height: 1.25; word-break: break-word; }
+.lt-sets button.on { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset; }
+.lt-sets button.full b { color: var(--ok); }
+.lt-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; max-width: 420px; margin: 12px auto 0; }
+.lt-grid button { aspect-ratio: 1; min-width: 0; border-radius: 50%; border: 1px solid var(--line-2); background: var(--card-2); color: var(--text); font-family: var(--f-mono); font-size: 14px; font-weight: 700; cursor: pointer; padding: 0; }
+.lt-grid button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1a1300; }
+.lt-grid button:disabled { cursor: default; opacity: .6; }
+.lt-tools { justify-content: center; } .lt-tools .btn { min-height: 42px; padding: 0 14px; font-size: 14px; }
+.balls { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.ball { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-mono); font-weight: 700; background: var(--gold); color: #1a1300; }
+.lt-res { display: grid; gap: 6px; max-width: 420px; margin: 0 auto; }
+.lt-res p { margin: 0; display: flex; align-items: center; gap: 4px; font-family: var(--f-mono); font-size: 13px; padding: 4px 8px; border-radius: 8px; background: var(--bg-2); }
+.lt-res p small { color: var(--muted); width: 14px; }
+.lt-res p > span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-2); }
+.lt-res p > span.hit { background: var(--ok); color: #04140b; border-color: var(--ok); font-weight: 700; }
+.lt-res p > b { margin-left: auto; } .lt-res p.win { box-shadow: 0 0 0 1px var(--ok) inset; } .lt-res p.win > b { color: var(--ok); }
+.bw { display: inline-grid; grid-template-columns: auto auto auto auto; gap: 10px 10px; align-items: center; margin-top: 12px; padding: 14px 12px; border-radius: 12px; background: #f6f8fb; color: #10142a; }
+.bw-row { display: contents; }
+.bw-head span { text-align: center; font-weight: 700; font-size: 18px; font-family: var(--f-mono); }
+.bw-f { display: inline-flex; border: 2px solid #10142a; }
+.bw-f i { width: clamp(22px, 6.2vw, 30px); height: clamp(26px, 7vw, 32px); display: grid; place-items: center; font-style: normal; font-size: 18px; font-weight: 700; font-family: var(--f-mono); }
+.bw-f i + i { border-left: 2px solid #10142a; }
+.bw-f i.x { background: linear-gradient(to top right, transparent calc(50% - 1.5px), #d8344a calc(50% - 1px), #d8344a calc(50% + 1px), transparent calc(50% + 1.5px)), linear-gradient(to bottom right, transparent calc(50% - 1.5px), #d8344a calc(50% - 1px), #d8344a calc(50% + 1px), transparent calc(50% + 1.5px)); }
+.bw-f i.sp { background: linear-gradient(to bottom right, transparent calc(50% - 1.5px), #10142a calc(50% - 1px), #10142a calc(50% + 1px), transparent calc(50% + 1.5px)); }
+.bw > .bw-row > b { color: #2a9a4a; font-size: 24px; font-family: var(--f-mono); min-width: 2.2ch; text-align: left; }
+.tl { display: grid; gap: 8px; max-width: 520px; margin: 12px auto 0; text-align: left; font-size: 18px; }
+.tl p { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); }
+.tl b { color: var(--gold); } .tl small { display: block; color: var(--muted); font-size: 13px; }
+.hm-box { max-width: 520px; margin: 14px auto 0; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(61,224,255,.4); background: rgba(61,224,255,.06); }
+.hm-box p { margin: 0; } .hm-box ul { margin: 8px 0; padding-left: 20px; font-size: 14px; }
+.slot.hunmin { border-color: var(--cyan); color: var(--cyan); background: rgba(61,224,255,.12); }
+.result.hunmin .word { color: var(--cyan); text-shadow: 0 0 30px rgba(61,224,255,.45); }
+.sum td.r-hunmin { color: var(--cyan); }
+.hr-grade { display: grid; justify-items: center; gap: 2px; margin: 12px auto 0; padding: 10px 14px; max-width: 360px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--bg-2); }
+.hr-grade b { font-size: 30px; } .hr-grade small { color: var(--muted); font-size: 12px; font-family: var(--f-mono); }
+.hr-grade.hope b { color: var(--ok); } .hr-grade.normal b { color: var(--gold); } .hr-grade.despair b { color: var(--bad); }
+.boxpick { margin: 14px auto 0; max-width: 520px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,201,74,.45); background: rgba(255,201,74,.08); text-align: left; font-size: 14px; }
+.boxpick p { margin: 0; } .boxpick p + p { margin-top: 6px; }
+.hr-log { display: grid; gap: 4px; max-width: 460px; margin: 10px auto 0; text-align: left; font-size: 14px; }
+.hr-log p { margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--bg-2); border: 1px solid var(--line); }
+.hr-log b { color: var(--gold); }
+.hr-sub { margin: 12px 0 0; }
+.hr-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-width: 460px; margin: 6px auto 0; }
+.hr-pick button { min-height: 52px; min-width: 0; border-radius: 10px; border: 1px solid var(--line-2); background: var(--card-2); color: var(--text); cursor: pointer; font: inherit; font-size: 14px; display: grid; align-content: center; gap: 1px; padding: 2px; }
+.hr-pick button small { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.hr-pick button[aria-pressed="true"] { border-color: var(--cyan); background: rgba(61,224,255,.16); }
+.hr-pick button:disabled { opacity: .3; cursor: default; }
+.hr-wheel { width: min(300px, 76vw); }
+.wclip { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+.hr-list { list-style: none; padding: 0; margin: 12px auto 0; max-width: 460px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; font-size: 13px; }
+.hr-list li { padding: 5px 8px; border-radius: 6px; background: var(--bg-2); }
+.hr-list li.on { background: var(--gold); color: #1a1300; font-weight: 700; }
+.hr-sum { max-width: 460px; margin: 12px auto 0; text-align: left; }
+.hr-sum p { margin: 0 0 8px; } .hr-sum small { color: var(--muted); }
+.hr-ch { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 4px; font-size: 14px; }
+.hr-ch li { padding: 5px 10px; border-radius: 8px; background: var(--bg-2); }
+.hr-ch .r-success { color: var(--ok); } .hr-ch .r-fail { color: var(--bad); } .hr-ch .r-pass { color: var(--pass); }
+.hr-tot { font-family: var(--f-mono); } .hr-tot b { color: var(--gold); font-size: 18px; }
 </style>
 </head>
 <body>
@@ -499,6 +561,7 @@ h1, h2, h3 { margin: 0; }
 <script src="stage6.js"></script>
 <script src="stage7.js"></script>
 <script src="stage8.js"></script>
+<script src="stage9.js"></script>
 <script src="s90.js"></script>
 </body>
 </html>

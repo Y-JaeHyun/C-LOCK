@@ -26,7 +26,8 @@ const BOX_TXT = {
   hope: '희망편 · 9단계 보스 직전에 고릅니다. YES: 지옥의 룰렛에 도전하면 보스 성공 처리 + 룰렛 재도전 1회 · NO: 9단계 보스 패스 처리',
   despair: '절망편 · 9단계 보스 직전에 고릅니다. YES: 지옥의 룰렛에 도전하면 보스 패스 처리 · NO: 9단계 보스 실패 처리',
 };
-const R_LABEL = { success: '성공', fail: '실패', pass: '패스', shield: '방패 (패스)', space: '스페이스 스톤 (패스)' };
+const R_LABEL = { success: '성공', fail: '실패', pass: '패스', shield: '방패 (패스)', space: '스페이스 스톤 (패스)', hunmin: '진행 중 (훈민정음)' };
+const fmtLv = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`;
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -213,21 +214,27 @@ SCREENS.brief = () => {
     <p class="desc">${esc(m.brief)}</p>
     <div class="chips">${m.rules.map(r => `<span>${esc(r)}</span>`).join('')}</div>
     ${m.kind === 'hanoi' && m.example ? hanoiExampleHTML(m) : ''}${m.kind === 'equation' && m.example ? equationExampleHTML(m) : ''}${m.exHTML || ''}
-    ${boss ? `<p class="hint">성공하면 +1 Level · +1 HP · ${ITEMS[STAGES[S.stage].bossReward].icon} ${ITEMS[STAGES[S.stage].bossReward].name} 획득, 실패하면 −1 Level · −1 HP</p>` : `
+    ${boss ? (m.kind === 'hellroulette' ? hellBriefHTML(m) : `<p class="hint">성공하면 +1 Level · +1 HP · ${ITEMS[STAGES[S.stage].bossReward].icon} ${ITEMS[STAGES[S.stage].bossReward].name} 획득, 실패하면 −1 Level · −1 HP</p>`) : `
     <div class="toggles">
       <button class="toggle" type="button" id="tShield" aria-pressed="${declare.shield}" ${S.items.shield ? '' : 'disabled'}>🛡️ 방패 사용 선언 <small>(${S.items.shield})</small></button>
       ${S.items.mind ? `<button class="toggle" type="button" id="tMind" aria-pressed="${declare.mind}">🟡 마인드 스톤 (성공 시 +1 HP) <small>(${S.items.mind})</small></button>` : ''}
       ${powerToggle(m)}${caesarToggle(t)}
       <button class="toggle" type="button" id="tReality" ${S.items.reality ? '' : 'disabled'}>🔴 리얼리티 스톤으로 미리 보기 <small>(${S.items.reality})</small></button>
     </div>`}
-    <div class="btns"><button class="btn go big" type="button" id="bgo">도전</button>
+    <div class="btns">${boss && boxKind(m) ? `<button class="btn go big" type="button" id="boxYes">📦 YES · 상자 열고 룰렛 도전</button><button class="btn big" type="button" id="boxNo">NO · 룰렛 없이 보스 ${boxKind(m) === 'hope' ? '패스' : '실패'}</button>` : '<button class="btn go big" type="button" id="bgo">도전</button>'}
       ${boss ? '' : `<button class="btn big" type="button" id="bpass" ${passLeft > 0 ? '' : 'disabled'}>패스 <small>남은 ${passLeft}회</small></button>`}</div>
     ${boss ? '' : '<button class="link" type="button" id="reorder">남은 순서 바꾸기</button>'}</div>`;
 };
 BIND.brief = () => {
   const t = curType(), boss = t === BOSS, m = mission(t);
-  $('#bgo').onclick = () => challenge(t);
+  const bg = $('#bgo'); if (bg) bg.onclick = () => challenge(t);
   if (m.kind === 'hanoi' && m.example) bindHanoiExample(m);
+  if (boss && boxKind(m)) {
+    const kind = boxKind(m), nm = kind === 'hope' ? '희망편' : '절망편';
+    $('#boxYes').onclick = () => { S.items.box = 0; log(`슈뢰딩거의 상자 ${nm} · YES`); challenge(t, { box: kind }); };
+    $('#boxNo').onclick = () => modal(`<h3>📦 상자를 열지 않을까요?</h3><p>지옥의 룰렛 없이 9단계 보스가 <b>${kind === 'hope' ? '패스' : '실패'}</b> 처리됩니다.${kind === 'hope' ? ' (Level·HP 변화 없음)' : ' (−1 Level · −1 HP)'}</p><div class="btns"><button class="btn warn" data-act="yes" type="button">NO · 열지 않기</button><button class="btn ghost" data-act="close" type="button">취소</button></div>`,
+      { yes: () => { S.items.box = 0; S.cur = { type: t, box: kind }; finished = false; log(`슈뢰딩거의 상자 ${nm} · NO`); end(t, kind === 'hope' ? 'pass' : 'fail', `슈뢰딩거의 상자 ${nm} · NO`); } });
+  }
   if (boss) return;
   $('#bpass').onclick = () => doPass(t);
   $('#reorder').onclick = () => go('order');
@@ -291,6 +298,8 @@ function preview(t, m) {
     case 'updown': return `<p class="q big">1~${m.max} 숨은 숫자 하나 · ${m.tries}번 안에 맞히기</p><p class="q">내 숫자가 작으면 UP, 크면 DOWN</p>`;
     case 'oneline': return `<p class="q">모든 선을 한 번씩만 지나 한 번에 그리기</p>${olSVG(m.rounds[(S.cur && S.cur.pick) || 0])}`;
     case 'gobackjump': return `<p class="q big">369 대신 고 · 백 · 점프 · 내 차례 ${m.turns}번 버티기</p><p class="q">고: 그대로 · 백: 방향 반대 · 점프: 다음 숫자 건너뜀 · 차례당 ${m.turnTime}초</p>`;
+    case 'lotto': return `<p class="q big">1~${m.max} 중 번호 ${m.size}개 × ${m.sets}세트</p><p class="q">미리 추첨된 당첨 번호와 한 세트라도 ${m.need}개 이상 같으면 성공</p>`;
+    case 'hellroulette': return `<p class="q big">레벨 룰렛 → 기록 고르기 → 결과 룰렛</p>`;
     case 'dicesum': return `<p class="q big">${m.count}~${m.count * 6} 중 숫자 ${m.pick}개를 고른 뒤 주사위 ${m.count}개를 굴립니다</p><p class="q">합이 고른 숫자면 성공</p>`;
     case 'pyramid': return `<p class="q">Target <b class="tgt">${m.target}</b> · 칸 3개를 골라 만드는 조합 ${m.need}개 모두 찾기</p>${pyrHTML(m, true)}`;
     case 'pongdang': return `<p class="q">${[...m.phrase].join('-')}</p><p class="q big">제시어 X- → 다음 음절 · -X → 이전 음절 · ${m.need}번 연속</p>`;
@@ -308,12 +317,13 @@ function preview(t, m) {
 }
 
 /* ---- challenge: lock in declarations, count down, then the mission */
-function challenge(t) {
+function challenge(t, extra) {
   const boss = t === BOSS, m = mission(t);
   /* a word-pick drawn for a reality-stone preview stays the same for the real attempt */
   const pick = S.cur && S.cur.type === t && S.cur.pick != null ? S.cur.pick : (m.rounds ? rand(m.rounds.length) : null);
   S.cur = { type: t, shield: !boss && declare.shield && S.items.shield > 0, mind: !boss && declare.mind && S.items.mind > 0,
     power: !boss && declare.power && S.items.power > 0 && timed(m), caesar: !boss && declare.caesar && S.items.caesar > 0, pick, live: true };
+  if (extra) Object.assign(S.cur, extra);
   if (S.cur.caesar) { S.items.caesar--; log(`${t}: 카이사르의 달력 선언`); }
   if (S.cur.shield) { S.items.shield--; log(`${t}: 방패 선언`); }
   if (S.cur.mind) { S.items.mind--; log(`${t}: 마인드 스톤 선언`); }
@@ -408,6 +418,17 @@ SCREENS.play = t => {
       <p class="hint" id="gbjTurn">당신이 먼저</p>
       <div class="gbj-btns" id="gbjBtns"></div>
       <p class="hint">3·6·9가 들어간 숫자 차례엔 숫자 대신 <b>고</b>(그대로) · <b>백</b>(방향 반대) · <b>점프</b>(다음 숫자 건너뜀). 1 아래로는 내려가지 않고 방향이 바뀝니다.</p></div>`;
+    case 'lotto': return `${head}<div class="card qcard">${tag}<p class="q">번호 ${m.size}개씩 ${m.sets}세트를 고르세요 <small>(당첨 번호는 이미 추첨됨)</small></p>
+      <div class="lt-sets" id="ltSets"></div>
+      <div class="lt-grid" id="ltGrid">${Array.from({ length: m.max }, (_, i) => `<button type="button" data-n="${i + 1}" aria-pressed="false">${i + 1}</button>`).join('')}</div>
+      <div class="btns lt-tools"><button class="btn" type="button" id="ltAuto">이 세트 자동</button><button class="btn" type="button" id="ltAll">빈 세트 모두 자동</button><button class="btn ghost" type="button" id="ltClr">이 세트 지우기</button></div>
+      <div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="ltGo" disabled>추첨 결과 보기</button></div><div id="ltRes" aria-live="polite"></div></div>`;
+    case 'hunmin': return `${head}<div class="card qcard">${tag}${m.html}
+      <div class="hm-box"><p>지금부터 <b>${S.stage}단계 보스가 끝날 때까지</b>, 입력한 답에 외래어가 섞이면 그 순간 실패입니다.</p>
+        <ul><li>맞힌 정답은 검사하지 않습니다. (정답 자체가 외래어여도 괜찮아요)</li><li>틀린 답·오타에 외래어가 있으면 실패</li><li>정답을 낼 때 쓰는 영어 알파벳은 허용</li></ul>
+        <p class="hint">외래어 예: ${esc(m.examples.join(', '))} …</p></div>
+      <div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="hmGo">훈민정음 시작</button></div></div>`;
+    case 'hellroulette': return `${head}<div class="card qcard">${tag}${hellGradeHTML(m)}<div class="hr-log" id="hrLog"></div><div id="hrStep"></div></div>`;
     case 'multi': return `${head}<div class="card qcard">${tag}${m.html}
       <form id="mf" class="multi" autocomplete="off">${m.fields.map((f, i) => `<label><span>${esc(f.label)}</span><input data-i="${i}" placeholder="${esc(f.placeholder || '')}" aria-label="${esc(f.label)}" enterkeyhint="${i < m.fields.length - 1 ? 'next' : 'done'}"></label>`).join('')}
       <button class="btn go" type="submit">제출</button></form><p class="hint" id="mfMsg">${m.fields.length}칸 모두 맞아야 성공 · ${m.retry ? '틀리면 시간 안에 다시' : '한 번만 제출'}</p></div>`;
@@ -521,6 +542,81 @@ function bindHanoiExample(m) {
   $('#hexNext').onclick = () => { k = k === n ? 0 : k + 1; draw(); };
   draw();
 }
+/* ---- 훈민정음 (9단계 반응): from its start until that stage's boss ends, a wrong answer holding a loanword fails it */
+let hunminNote = '';
+function hunminCheck(text, ok) {
+  const h = S && S.hunmin; if (!h || ok) return;
+  const m = STAGES[h.stage] && STAGES[h.stage].missions[h.type]; if (!m || !m.words) return;
+  const cs = [...norm(text)], H = new Set(m.words);
+  for (let i = 0; i < cs.length; i++) for (let j = i + 2; j <= Math.min(cs.length, i + 8); j++) {
+    const w = cs.slice(i, j).join(''); if (H.has(hash(w))) return hunminSettle('fail', `「${w}」 입력 (${curType()})`);
+  }
+}
+function hunminSettle(outcome, why) {
+  const h = S.hunmin; if (!h) return; S.hunmin = null;
+  const x = S.weeks[h.stage] && S.weeks[h.stage].results[h.type]; if (!x) return;
+  let r = outcome, d = 0;
+  if (outcome === 'success' && h.mind) { heal(1, `${h.type} 성공 · 마인드 스톤`); x.mind = true; S.stats.normalWin++; }
+  else if (outcome === 'success') { d = 1; S.stats.normalWin++; }
+  else if (h.shield) r = 'shield';
+  else { d = -1; S.stats.normalFail++; }
+  S.level += d; x.r = r; x.delta = d; x.why = why;
+  if (h.caesar && r === 'success') applyCaesar(h.type, x);
+  log(`${h.type}(훈민정음): ${R_LABEL[r]} · ${why}`);
+  hunminNote = r === 'success' ? `🗣️ 훈민정음 성공 · 끝까지 외래어를 쓰지 않았습니다 (${x.mind ? '🟡 +1 HP' : '+1 Level'}${x.caesar ? ` · ☀️ 1~6단계 ${h.type} → 패스 (Level ${fmtLv(x.caesar.d)})` : ''})`
+    : r === 'shield' ? `🗣️ 훈민정음 실패 · ${why} → 🛡️ 방패로 패스 처리` : `🗣️ 훈민정음 실패 · ${why} (−1 Level)`;
+  if (r !== 'success') toast(hunminNote);
+  save(); if (view !== 'boot') hud();
+}
+function applyCaesar(t, wr) {
+  let n = 0, d = 0;
+  for (let k = 1; k <= 6; k++) { const x = S.weeks[k] && S.weeks[k].results[t]; if (x && (x.r === 'success' || x.r === 'fail')) { d -= x.delta || 0; x.r = 'pass'; x.delta = 0; x.caesar = true; n++; } }
+  S.level += d; wr.caesar = { n, d }; log(`카이사르의 달력: 1~6단계 ${t} ${n}개 → 패스 (Level ${fmtLv(d)})`);
+}
+
+/* ---- 지옥의 룰렛 (9단계 보스) */
+let hellInfo = null;
+const boxKind = m => m.kind === 'hellroulette' && S.items.box > 0 && S.boxKind ? S.boxKind : null;
+const comboTxt = c => `${c[0]}성공${c[1] ? c[1] + '패스' : ''}${c[2] ? c[2] + '실패' : ''}`;
+const hellName = tg => tg.w ? `${tg.w}단계` : `테마 ${tg.t}`;
+const hellRecs = tg => tg.w ? Object.entries((S.weeks[tg.w] || { results: {} }).results).map(([t, x]) => ({ k: tg.w, t, x }))
+  : Array.from({ length: 8 }, (_, i) => i + 1).map(k => ({ k, t: tg.t, x: S.weeks[k] && S.weeks[k].results[tg.t] })).filter(r => r.x);
+const hellSum = tg => hellRecs(tg).reduce((a, r) => a + (r.x.delta || 0), 0);
+/* the combo always counts 10 records; with fewer (a theme has 8), the extra ones come off the successes first.
+   Records keep their result where the combo still has room for it; the rest are rewritten best-first. */
+function hellPlan(tg, combo) {
+  const recs = hellRecs(tg); let over = Math.max(0, 10 - recs.length); const need = {};
+  [['s', combo[0]], ['p', combo[1]], ['f', combo[2]]].forEach(([c, n]) => { const z = Math.min(n, over); over -= z; need[c] = n - z; });
+  const cls = x => x.r === 'success' ? 's' : x.r === 'fail' ? 'f' : 'p', R = { s: 'success', p: 'pass', f: 'fail' }, D = { s: 1, p: 0, f: -1 };
+  const label = comboTxt([need.s, need.p, need.f]);
+  const free = recs.filter(r => { const c = cls(r.x); if (need[c] > 0) { need[c]--; return false; } return true; });
+  const ch = free.map(r => { const c = need.s > 0 ? 's' : need.p > 0 ? 'p' : 'f'; need[c]--; return { ...r, r: R[c], to: D[c] }; });
+  return { n: recs.length, label, ch, d: ch.reduce((a, c) => a + c.to - (c.x.delta || 0), 0) };
+}
+function hellGradeHTML(m) {
+  const gk = m.gradeOf(S.level), g = m.grades[gk];
+  return `<div class="hr-grade ${gk}"><small>지금 Level ${fmtLv(S.level)}</small><b>${g.name}</b><small>${esc(m.gradeRule)}</small></div>`;
+}
+function hellBriefHTML(m) {
+  const kind = boxKind(m);
+  return `${hellGradeHTML(m)}
+    ${kind ? `<div class="boxpick"><p>📦 <b>슈뢰딩거의 상자 · ${kind === 'hope' ? '희망편' : '절망편'}</b></p>
+      <p>${kind === 'hope' ? 'YES: 지옥의 룰렛에 도전하고 보스 <b>성공</b> 처리(+1 Level · +1 HP) + 룰렛 재도전 1회 · NO: 룰렛 없이 보스 <b>패스</b>' : 'YES: 지옥의 룰렛에 도전하고 보스 <b>패스</b> 처리 · NO: 룰렛 없이 보스 <b>실패</b> (−1 Level · −1 HP)'}</p></div>`
+    : '<p class="hint">마지막 보스라 보상 아이템이 없습니다. 상자가 없으면 룰렛만 돌리고 보스는 패스 처리됩니다.</p>'}`;
+}
+/* a wheel with text labels; radial = the label runs along the radius (for long labels) */
+function labelWheelSVG(labels, colors, id, radial) {
+  const n = labels.length, seg = 360 / n, R = 100, pt = a => [R + R * Math.sin(a * Math.PI / 180), R - R * Math.cos(a * Math.PI / 180)];
+  let s = '';
+  labels.forEach((lb, k) => {
+    const a0 = k * seg, a1 = a0 + seg, [x0, y0] = pt(a0), [x1, y1] = pt(a1), mid = (a0 + a1) / 2, rr = radial ? 60 : 66;
+    const tx = R + rr * Math.sin(mid * Math.PI / 180), ty = R - rr * Math.cos(mid * Math.PI / 180), rot = radial ? (mid <= 180 ? mid - 90 : mid + 90) : mid;
+    s += `<path d="M${R} ${R} L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z" fill="${colors[k]}" stroke="#090b16" stroke-width="1.5"/>`;
+    s += `<text x="${tx}" y="${ty}" fill="#fff" font-size="${radial ? 8.5 : 17}" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(${rot} ${tx} ${ty})" font-family="IBM Plex Sans KR, sans-serif">${esc(lb)}</text>`;
+  });
+  return `<div class="wheel-wrap hr-wheel"><div class="pointer"></div><div class="wclip"><svg id="${id}" viewBox="0 0 200 200" aria-label="${esc(labels.join(', '))} 룰렛">${s}<circle cx="100" cy="100" r="14" fill="#090b16" stroke="#ffc94a" stroke-width="3"/></svg></div></div>`;
+}
+
 const PLAY = {
   answer(t) { $('#af').onsubmit = e => { e.preventDefault(); judge(t, $('#ans').value); }; },
   chosung(t) { $('#af').onsubmit = e => { e.preventDefault(); judge(t, $('#ans').value); }; },
@@ -536,7 +632,7 @@ const PLAY = {
     const ok = got => variants.some(x => x.v === got);
     inp.addEventListener('paste', e => { e.preventDefault(); toast('붙여넣기는 사용할 수 없습니다.'); });
     inp.addEventListener('drop', e => e.preventDefault());
-    const submit = () => { if (finished) return; const got = tl(inp.value.replace(/\s+/g, ' ').trim()); if (!got) return; end(t, ok(got) ? 'success' : 'fail', ok(got) ? '' : `제출한 문장: ${got}`); };
+    const submit = () => { if (finished) return; const got = tl(inp.value.replace(/\s+/g, ' ').trim()); if (!got) return; hunminCheck(got, ok(got)); end(t, ok(got) ? 'success' : 'fail', ok(got) ? '' : `제출한 문장: ${got}`); };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (m.once) submit(); } });
     if (m.once) $('#tsub').onclick = submit;
     inp.addEventListener('input', () => {
@@ -876,16 +972,120 @@ const PLAY = {
     PLAY.gobackjump.now = () => n;
     playerTurn();
   },
+  lotto(t, m) {
+    const win = []; while (win.length < m.size) { const n = 1 + rand(m.max); if (!win.includes(n)) win.push(n); } win.sort((a, b) => a - b);
+    const sets = Array.from({ length: m.sets }, () => []); let cur = 0, over = false;
+    const full = s => s.length === m.size, srt = s => s.slice().sort((a, b) => a - b);
+    const draw = () => {
+      $('#ltSets').innerHTML = sets.map((s, i) => `<button type="button" data-s="${i}" class="${i === cur ? 'on' : ''} ${full(s) ? 'full' : ''}"><b>${i + 1}세트</b><small>${s.length ? srt(s).join(' ') : '–'}</small></button>`).join('');
+      document.querySelectorAll('#ltGrid button').forEach(b => { b.setAttribute('aria-pressed', sets[cur].includes(+b.dataset.n)); b.disabled = over; });
+      $('#ltGo').disabled = over || !sets.every(full);
+    };
+    const auto = s => { while (s.length < m.size) { const n = 1 + rand(m.max); if (!s.includes(n)) s.push(n); } };
+    const nextOpen = () => { const j = sets.findIndex(s => !full(s)); if (j >= 0) cur = j; };
+    $('#ltSets').onclick = e => { const b = e.target.closest('[data-s]'); if (!b || over) return; cur = +b.dataset.s; draw(); };
+    $('#ltGrid').onclick = e => {
+      const b = e.target.closest('[data-n]'); if (!b || over) return; const n = +b.dataset.n, s = sets[cur];
+      if (s.includes(n)) s.splice(s.indexOf(n), 1); else if (!full(s)) { s.push(n); if (full(s)) nextOpen(); } else return toast(`${cur + 1}세트는 이미 ${m.size}개입니다.`);
+      draw();
+    };
+    $('#ltAuto').onclick = () => { if (over) return; auto(sets[cur]); nextOpen(); draw(); };
+    $('#ltAll').onclick = () => { if (over) return; sets.forEach(auto); draw(); };
+    $('#ltClr').onclick = () => { if (over) return; sets[cur].length = 0; draw(); };
+    $('#ltGo').onclick = () => {
+      if (over || finished || !sets.every(full)) return; over = true; draw();
+      const hits = sets.map(s => s.filter(n => win.includes(n)).length), best = Math.max(...hits), ok = best >= m.need;
+      $('#ltRes').innerHTML = `<p class="q" style="margin-top:14px">당첨 번호</p><div class="balls">${win.map(n => `<span class="ball">${n}</span>`).join('')}</div>
+        <div class="lt-res">${sets.map((s, i) => `<p class="${hits[i] >= m.need ? 'win' : ''}"><small>${i + 1}</small>${srt(s).map(n => `<span class="${win.includes(n) ? 'hit' : ''}">${n}</span>`).join('')}<b>${hits[i]}개</b></p>`).join('')}</div>`;
+      $('#ltRes').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      setTimeout(() => end(t, ok ? 'success' : 'fail', `당첨 번호 ${win.join(' ')} · 가장 많이 맞은 세트 ${best}개`), 1800);
+    };
+    draw();
+  },
+  hunmin(t) {
+    $('#hmGo').onclick = () => {
+      if (finished) return; finished = true; stopTimer();
+      const c = S.cur || {};
+      S.hunmin = { stage: S.stage, type: t, shield: !!c.shield, mind: !!c.mind, caesar: !!c.caesar };
+      log(`${t}: 훈민정음 시작`); record(t, 'hunmin', 0); go('result', { t, r: 'hunmin' });
+    };
+  },
+  hellroulette(t, m) {
+    const g = m.grades[m.gradeOf(S.level)], box = S.cur && S.cur.box, step = $('#hrStep'), lg = $('#hrLog');
+    let retry = box === 'hope' ? 1 : 0, lvD = 0, target = null, combo = null, plan = null;
+    const say = html => { lg.insertAdjacentHTML('beforeend', `<p>${html}</p>`); };
+    const spin = (id, n, k, done) => {
+      const svg = $('#' + id), seg = 360 / n, base = (+svg.dataset.deg || 0) + 360 * 5;
+      const deg = base + (360 - ((base % 360) + k * seg + seg / 2) % 360) + (rand(60) - 30) / 100 * seg;
+      svg.dataset.deg = deg; svg.style.transform = `rotate(${deg}deg)`;
+      let fired = false; const fin = () => { if (fired || finished) return; fired = true; done(); };
+      svg.addEventListener('transitionend', fin, { once: true });
+      setTimeout(fin, matchMedia('(prefers-reduced-motion: reduce)').matches ? 900 : 4000);
+    };
+    const one = () => {
+      lvD = 0; target = null; combo = null; plan = null; lg.innerHTML = '';
+      step.innerHTML = `<p class="q">① 레벨 룰렛 <small>(${g.name})</small></p>${labelWheelSVG(g.lv.map(fmtLv), g.lv.map((v, i) => v > 0 ? (i % 2 ? '#1d6e8a' : '#26869f') : (i % 2 ? '#b02a3e' : '#d8344a')), 'hrW1', false)}
+        <div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="hrS1">돌리기</button></div>`;
+      $('#hrS1').onclick = e => { e.currentTarget.disabled = true; const k = rand(g.lv.length); spin('hrW1', g.lv.length, k, () => { lvD = g.lv[k]; say(`① 레벨 룰렛 <b>${fmtLv(lvD)} Level</b>`); setTimeout(() => { if (!finished) two(); }, 900); }); };
+    };
+    const two = () => {
+      step.innerHTML = `<p class="q">② 다시 쓸 기록을 고르세요</p>
+        <p class="hint hr-sub">단계 하나 (그 단계 10개 기록) · 숫자는 지금 그 기록의 Level 합</p>
+        <div class="hr-pick" id="hrPick">${Array.from({ length: 8 }, (_, i) => i + 1).map(k => `<button type="button" data-w="${k}" aria-pressed="false" ${hellRecs({ w: k }).length ? '' : 'disabled'}><b>${k}단계</b><small>${fmtLv(hellSum({ w: k }))}</small></button>`).join('')}</div>
+        <p class="hint hr-sub">테마 하나 (1~8단계의 그 테마 8개 기록)</p>
+        <div class="hr-pick" id="hrPick2">${m.themes.map(x => `<button type="button" data-t="${x}" aria-pressed="false" ${hellRecs({ t: x }).length ? '' : 'disabled'}><b>${x}</b><small>${fmtLv(hellSum({ t: x }))}</small></button>`).join('')}</div>
+        <div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="hrS2" disabled>③ 결과 룰렛으로</button></div>`;
+      step.onclick = e => {
+        const b = e.target.closest('[data-w],[data-t]'); if (!b || b.disabled) return;
+        target = b.dataset.w ? { w: +b.dataset.w } : { t: b.dataset.t };
+        step.querySelectorAll('[data-w],[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        $('#hrS2').disabled = false;
+      };
+      $('#hrS2').onclick = () => { if (!target) return; step.onclick = null; say(`② 고른 기록 <b>${hellName(target)}</b> (지금 ${fmtLv(hellSum(target))})`); three(); };
+    };
+    const three = () => {
+      const sc = c => c[0] - c[2], col = c => sc(c) >= 9 ? '#1f8a6a' : sc(c) >= 7 ? '#26869f' : sc(c) >= 5 ? '#1d6e8a' : sc(c) >= 3 ? '#7a5aa8' : '#d8344a';
+      step.innerHTML = `<p class="q">③ 결과 룰렛 <small>(${g.name})</small></p>${labelWheelSVG(g.combos.map(comboTxt), g.combos.map(col), 'hrW2', true)}
+        <ul class="hr-list" id="hrList">${g.combos.map((c, i) => `<li data-i="${i}">${comboTxt(c)}</li>`).join('')}</ul>
+        <div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="hrS3">돌리기</button></div><div id="hrOut" aria-live="polite"></div>`;
+      $('#hrS3').onclick = e => {
+        e.currentTarget.disabled = true; const k = rand(g.combos.length);
+        spin('hrW2', g.combos.length, k, () => { combo = g.combos[k]; $(`#hrList [data-i="${k}"]`).classList.add('on'); say(`③ 결과 룰렛 <b>${comboTxt(combo)}</b>`); $('#hrS3').parentNode.remove(); four(); });
+      };
+    };
+    const four = () => {
+      plan = hellPlan(target, combo);
+      const tot = lvD + plan.d;
+      const out = $('#hrOut'); out.innerHTML = `<div class="hr-sum"><p>${esc(hellName(target))} 기록 ${plan.n}개 → <b>${plan.label}</b>${plan.n < 10 ? ` <small>(기록이 ${plan.n}개라 성공 ${10 - plan.n}개를 뺌)</small>` : ''}</p>
+        ${plan.ch.length ? `<ul class="hr-ch">${plan.ch.map(c => `<li>${c.k}단계 ${esc(c.t)} · ${R_LABEL[c.x.r]} → <b class="r-${c.r}">${R_LABEL[c.r]}</b></li>`).join('')}</ul>` : '<p class="hint">바뀌는 기록이 없습니다.</p>'}
+        <p class="hr-tot">레벨 룰렛 ${fmtLv(lvD)} · 기록 변화 ${fmtLv(plan.d)} → 누적 Level ${fmtLv(S.level)} → <b>${fmtLv(S.level + tot)}</b></p></div>
+        <div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="hrOk">이대로 확정</button>${retry ? '<button class="btn big" type="button" id="hrRe">📦 룰렛 재도전 (1회)</button>' : ''}</div>`;
+      out.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      $('#hrOk').onclick = () => {
+        if (finished) return;
+        S.level += lvD + plan.d;
+        const touched = new Set();
+        plan.ch.forEach(c => { c.x.r = c.r; c.x.delta = c.to; c.x.hell = true; touched.add(c.k); });
+        touched.forEach(k => { const w = S.weeks[k]; if (w && w.closed) w.level = Object.values(w.results).reduce((a, x) => a + (x.delta || 0), 0); });
+        hellInfo = { grade: g.name, lv: lvD, name: hellName(target), combo: comboTxt(combo) + (plan.n < 10 ? ` (기록 ${plan.n}개 기준 ${plan.label})` : ''), d: plan.d, n: plan.ch.length };
+        log(`지옥의 룰렛: ${g.name} · 레벨 ${fmtLv(lvD)} · ${hellName(target)} → ${comboTxt(combo)} (${fmtLv(plan.d)})`);
+        end(t, box === 'hope' ? 'success' : 'pass', `${g.name} · 레벨 룰렛 ${fmtLv(lvD)} · ${hellName(target)} → ${hellInfo.combo} (기록 ${fmtLv(plan.d)})`);
+      };
+      const re = $('#hrRe'); if (re) re.onclick = () => { retry--; toast('📦 희망편 · 룰렛을 처음부터 다시 돌립니다.'); one(); };
+    };
+    one();
+  },
   multi(t, m) {
     const ins = [...document.querySelectorAll('#mf input')];
     ins.forEach((x, i) => x.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && i < ins.length - 1) { e.preventDefault(); ins[i + 1].focus(); } }));
-    const val = (x, f) => { let v = norm(x.value); if (f.numeric) { const d = v.match(/\d+/); v = d ? d[0] : v; } return v; };
+    const val = (x, f) => { if (f.prep) return f.prep(x.value); let v = norm(x.value); if (f.numeric) { const d = v.match(/\d+/); v = d ? d[0] : v; } return v; };
     const grade = () => ins.map((x, i) => [].concat(m.fields[i].hash).includes(hash(val(x, m.fields[i]))));
     PLAY.multi.grade = grade;
     $('#mf').onsubmit = e => {
       e.preventDefault(); if (finished) return;
       const empty = ins.findIndex(x => !x.value.trim()); if (empty >= 0) { toast('모든 칸을 채우세요.'); return ins[empty].focus(); }
       const ok = grade(), k = ok.filter(Boolean).length, sum = ins.map(x => x.value.trim()).join(' · ');
+      hunminCheck(ins.map(x => x.value).join(' '), k === ins.length);
       if (k === ins.length) return end(t, 'success', sum);
       if (!m.retry) return end(t, 'fail', `${k}/${ins.length}칸 맞음 · ${sum}`);
       toast(`${k}/${ins.length}칸 맞았어요. 다시!`); $('#mfMsg').textContent = `방금 제출: ${k}/${ins.length}칸 맞음 · 틀리면 시간 안에 다시`;
@@ -1225,9 +1425,10 @@ function judge(t, raw, timeout) {
   if (m.kind === 'chosung') ok = m.words.includes(v);
   else if (m.contains) { const cs = [...v], H = [].concat(m.hash); ok = false; for (let i = 0; i < cs.length && !ok; i++) for (let j = i + 1; j <= Math.min(cs.length, i + 12) && !ok; j++) ok = H.includes(hash(cs.slice(i, j).join(''))); }
   else ok = [].concat(m.hash).includes(hash(m.kind === 'order' ? raw : v));
+  if (v) hunminCheck(raw, ok);
   if (!ok && m.retry && !timeout) {
     if (!v) return;
-    toast('틀렸습니다. 시간 안에 다시 내세요.'); const f = $('#af'); if (f) { f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
+    toast(hunminNote && !S.hunmin ? `${hunminNote} · 답도 틀렸어요, 다시!` : '틀렸습니다. 시간 안에 다시 내세요.'); const f = $('#af'); if (f) { f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
     const i = $('#ans'); if (i) i.select(); return;
   }
   end(t, ok ? 'success' : 'fail', ok ? '' : `${timeout ? '시간 초과 · ' : ''}제출한 답: ${raw}`);
@@ -1294,17 +1495,19 @@ function end(t, outcome, why) {
   if (finished) return; finished = true; stopTimer();
   const boss = t === BOSS, shield = S.cur && S.cur.shield, mind = S.cur && S.cur.mind, caesar = S.cur && S.cur.caesar, pick = S.cur ? S.cur.pick : null;
   let r = outcome, delta = 0, chronosPaid = false;
-  if (outcome === 'success' && mind && !boss) { heal(1, `${t} 성공 · 마인드 스톤`); S.stats.normalWin++; }
+  const k = STAGES[S.stage].bossReward;
+  if (outcome === 'pass') r = 'pass';
+  else if (outcome === 'success' && mind && !boss) { heal(1, `${t} 성공 · 마인드 스톤`); S.stats.normalWin++; }
   else if (outcome === 'success') {
     delta = 1; S.level += 1;
-    if (boss) { S.stats.bossWin++; heal(1, '보스 성공'); const k = STAGES[S.stage].bossReward; S.items[k] = (S.items[k] || 0) + 1; log(`보스 성공 · ${ITEMS[k].name} 획득`); }
+    if (boss) { S.stats.bossWin++; heal(1, '보스 성공'); if (k) { S.items[k] = (S.items[k] || 0) + 1; log(`보스 성공 · ${ITEMS[k].name} 획득`); } }
     else S.stats.normalWin++;
   } else if (shield) { r = 'shield'; }
   else {
     delta = -1; S.level -= 1;
     if (boss) {
       S.stats.bossFail++; hurt(1, '보스 실패');
-      if (S.items.chronos > 0) { S.items.chronos--; const k = STAGES[S.stage].bossReward; S.items[k] = (S.items[k] || 0) + 1; chronosPaid = true; log(`크로노스의 눈 사용 · 보스 실패에도 ${ITEMS[k].name} 획득`); }
+      if (k && S.items.chronos > 0) { S.items.chronos--; S.items[k] = (S.items[k] || 0) + 1; chronosPaid = true; log(`크로노스의 눈 사용 · 보스 실패에도 ${ITEMS[k].name} 획득`); }
     } else S.stats.normalFail++;
   }
   log(`${t}: ${R_LABEL[r]}${why ? ' · ' + why : ''}`);
@@ -1312,19 +1515,17 @@ function end(t, outcome, why) {
   if (mind && r === 'success') week().results[t].mind = true;
   if (chronosPaid) week().results[t].chronos = true;
   if (boss && STAGES[S.stage].bossReward === 'box') { S.items.box = 1; S.boxKind = r === 'success' || chronosPaid ? 'hope' : 'despair'; log(`슈뢰딩거의 상자 · ${S.boxKind === 'hope' ? '희망편' : '절망편'}`); }
-  if (caesar && r === 'success') {
-    let n = 0, d = 0;
-    for (let k = 1; k <= 6; k++) { const x = S.weeks[k] && S.weeks[k].results[t]; if (x && (x.r === 'success' || x.r === 'fail')) { d -= x.delta || 0; x.r = 'pass'; x.delta = 0; x.caesar = true; n++; } }
-    S.level += d; week().results[t].caesar = { n, d }; log(`카이사르의 달력: 1~6단계 ${t} ${n}개 → 패스 (Level ${d >= 0 ? '+' : ''}${d})`);
-  }
+  if (caesar && r === 'success') applyCaesar(t, week().results[t]);
   if (pick != null) week().results[t].pick = pick;
+  if (boss && hellInfo) { week().results[t].roulette = hellInfo; hellInfo = null; }
+  if (boss && S.hunmin && S.hunmin.stage === S.stage) hunminSettle('success', '보스가 끝날 때까지 외래어 없음');
   save();
   go('result', { t, r, why });
 }
 SCREENS.result = ({ t, r, why }) => {
   const m = mission(t), boss = t === BOSS, wr = week().results[t];
-  const big = { success: 'SUCCESS', fail: 'FAIL', pass: 'PASS', shield: 'SAFE', space: 'PASS' }[r];
-  const delta = { success: boss ? '+1 Level · +1 HP' : '+1 Level', fail: boss ? '−1 Level · −1 HP' : '−1 Level', pass: 'Level 변화 없음', shield: '🛡️ 방패로 패스 처리 · Level 변화 없음', space: '🔷 실패 무효 · 패스 처리' }[r];
+  const big = { success: 'SUCCESS', fail: 'FAIL', pass: 'PASS', shield: 'SAFE', space: 'PASS', hunmin: 'START' }[r];
+  const delta = { success: boss ? '+1 Level · +1 HP' : '+1 Level', fail: boss ? '−1 Level · −1 HP' : '−1 Level', pass: 'Level 변화 없음', shield: '🛡️ 방패로 패스 처리 · Level 변화 없음', space: '🔷 실패 무효 · 패스 처리', hunmin: '보스가 끝날 때까지 외래어 금지' }[r];
   const deltaTxt = wr && wr.mind && r === 'success' ? '🟡 마인드 스톤 · +1 HP (Level 대신)' : delta;
   const canSpace = r === 'fail' && !boss && S.items.space > 0 && wr && wr.r === 'fail';
   const canTime = r === 'fail' && !boss && S.items.time > 0 && wr && wr.r === 'fail';
@@ -1336,12 +1537,15 @@ SCREENS.result = ({ t, r, why }) => {
   if (m.kind === 'seaturtle' && m.story) reveal = `<div class="reveal st-story"><small>전말</small>${m.story.map(x => `<p>${esc(x)}</p>`).join('')}</div>`;
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'category') { const rd = m.rounds[(wr && wr.pick) || 0]; reveal = `<div class="reveal">${esc(rd.topic)} 예 <b>${esc(rd.words.slice(0, 6).join(', '))}</b> 외 ${rd.words.length - 6}개</div>`; }
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'hanoi') reveal = `<div class="reveal">${m.lens.map((n, i) => `${i + 1}번(${n}글자) 예 <b>${esc(m.words.filter(w => [...w].length === n).slice(0, 3).join(', '))}</b>`).join('<br>')}</div>`;
-  const reward = boss && (r === 'success' || (wr && wr.chronos)) ? (() => { const k = STAGES[S.stage].bossReward; return `<p class="note">${r === 'success' ? '' : '⏳ 크로노스의 눈 덕분에 '}${ITEMS[k].icon} <b>${ITEMS[k].name}</b> 획득 — ${esc(ITEMS[k].desc)}</p>`; })() : '';
+  const reward = boss && STAGES[S.stage].bossReward && (r === 'success' || (wr && wr.chronos)) ? (() => { const k = STAGES[S.stage].bossReward; return `<p class="note">${r === 'success' ? '' : '⏳ 크로노스의 눈 덕분에 '}${ITEMS[k].icon} <b>${ITEMS[k].name}</b> 획득 — ${esc(ITEMS[k].desc)}</p>`; })() : '';
   const box = boss && STAGES[S.stage].bossReward === 'box' && S.boxKind ? `<p class="note">📦 <b>슈뢰딩거의 상자</b> ${esc(BOX_TXT[S.boxKind])}</p>` : '';
+  const rl = wr && wr.roulette, hl = rl ? `<p class="note">🌀 지옥의 룰렛 (${esc(rl.grade)}) · 레벨 룰렛 ${fmtLv(rl.lv)} · ${esc(rl.name)} → ${esc(rl.combo)} · 기록 ${rl.n}개 바뀜 (Level ${fmtLv(rl.d)})</p>` : '';
+  const hm = hunminNote ? `<p class="note">${esc(hunminNote)}</p>` : ''; hunminNote = '';
+  const hmLive = r === 'hunmin' ? '<p class="note">🗣️ 지금부터 입력한 답에 외래어가 섞이면 즉시 실패합니다. 결과는 보스가 끝난 뒤 정해집니다.</p>' : '';
   const cz = wr && wr.caesar ? `<p class="note">☀️ 카이사르의 달력 · 1~6단계 ${esc(t)} 결과 ${wr.caesar.n}개를 패스로 바꿨습니다 (Level ${wr.caesar.d >= 0 ? '+' : ''}${wr.caesar.d})</p>` : '';
   const last = S.idx >= 10;
   return `<div class="card result ${r}"><div class="eyebrow">${S.stage}단계 · ${t}</div><div class="word">${big}</div>
-    <div class="delta">${deltaTxt}</div>${why ? `<p class="why">${esc(why)}</p>` : ''}${reveal}${box || reward}${cz}
+    <div class="delta">${deltaTxt}</div>${why ? `<p class="why">${esc(why)}</p>` : ''}${reveal}${box || reward}${hl}${cz}${hm}${hmLive}
     ${S.out ? '<p class="note">HP가 0이 되었습니다.</p>' : ''}
     <div class="btns">${canTime ? `<button class="btn" type="button" id="useTime">🟢 타임 스톤 · 같은 문제 재도전 <small>(${S.items.time})</small></button>` : ''}${canSpace ? `<button class="btn" type="button" id="useSpace">🔷 스페이스 스톤 사용 <small>(${S.items.space})</small></button>` : ''}
       <button class="btn go big" type="button" id="next">${S.out ? '결과 보기' : last ? '단계 결산' : '다음 미션'}</button></div></div>`;
@@ -1404,7 +1608,10 @@ SCREENS.out = () => `<div class="card result fail"><div class="eyebrow">STAGE 90
 BIND.out = () => { $('#again').onclick = start; $('#toHome').onclick = () => go('home'); };
 SCREENS.final = () => `<div class="card result success"><div class="eyebrow">90 STAGES CLEAR</div><div class="word">FINISH</div>
   <div class="delta">최종 Level ${S.level > 0 ? '+' : ''}${S.level} · HP ${S.hp}</div>
-  <p class="why">보스 성공 ${S.stats.bossWin} · 일반 성공 ${S.stats.normalWin} · 패스 ${S.stats.passes} · 물약 ${S.items.potion}</p>
+  <p class="why">90개의 스테이지를 모두 지나왔습니다. 도르마무와의 거래도 끝났습니다.</p>
+  <table class="sum"><thead><tr><th>단계</th><th>성공 · 패스 · 실패</th><th style="text-align:right">Level</th></tr></thead><tbody>${Array.from({ length: LAST_STAGE }, (_, i) => i + 1).filter(k => S.weeks[k]).map(k => { const xs = Object.values(S.weeks[k].results), c = r => xs.filter(x => r.includes(x.r)).length, lv = xs.reduce((a, x) => a + (x.delta || 0), 0);
+    return `<tr><td>${k}단계</td><td>${c(['success'])} · ${c(['pass', 'shield', 'space'])} · ${c(['fail'])}${xs.some(x => x.hell === true) ? ' 🌀' : ''}</td><td class="num">${fmtLv(lv)}</td></tr>`; }).join('')}${(() => { const h = Object.values(S.weeks).map(w => w.results[BOSS] && w.results[BOSS].roulette).find(Boolean); return h ? `<tr><td colspan="2">🌀 지옥의 룰렛 · 레벨 룰렛</td><td class="num">${fmtLv(h.lv)}</td></tr>` : ''; })()}</tbody></table>
+  <p class="why">보스 성공 ${S.stats.bossWin} · 일반 성공 ${S.stats.normalWin} · 패스 ${S.stats.passes} · 물약 ${S.items.potion}${Object.values(S.weeks).some(w => Object.values(w.results).some(x => x.hell === true)) ? ' · 🌀 지옥의 룰렛으로 바뀐 기록 포함' : ''}</p>
   <div class="btns" style="justify-content:center"><button class="btn ghost" type="button" id="toHome">처음 화면</button></div></div>`;
 BIND.final = () => { $('#toHome').onclick = () => go('home'); };
 
@@ -1420,7 +1627,7 @@ function wheelSVG(sl) {
     s += `<path d="M${R} ${R} L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z" fill="${win ? (k % 2 ? '#1d6e8a' : '#26869f') : '#d8344a'}" stroke="#090b16" stroke-width="1.5"/>`;
     s += `<text x="${tx}" y="${ty}" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid} ${tx} ${ty})" font-family="IBM Plex Sans KR, sans-serif">${win ? '성공' : '실패'}</text>`;
   }
-  return `<div class="wheel-wrap"><div class="pointer"></div><svg id="wheel" viewBox="0 0 200 200" aria-label="성공 ${sl.win}칸, 실패 ${sl.lose}칸 룰렛">${s}<circle cx="100" cy="100" r="14" fill="#090b16" stroke="#ffc94a" stroke-width="3"/></svg></div>`;
+  return `<div class="wheel-wrap"><div class="pointer"></div><div class="wclip"><svg id="wheel" viewBox="0 0 200 200" aria-label="성공 ${sl.win}칸, 실패 ${sl.lose}칸 룰렛">${s}<circle cx="100" cy="100" r="14" fill="#090b16" stroke="#ffc94a" stroke-width="3"/></svg></div></div>`;
 }
 
 /* ------------------------------------------------------------------ boot */
