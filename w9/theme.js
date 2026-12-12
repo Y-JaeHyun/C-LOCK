@@ -1,6 +1,6 @@
 /* T-GATE (9주차): 출발지이자 도착지. Theme data and room for the Back Stage engine.
    Room: x -6..6, z -5.5 (front: the T-GATE, the exit) .. 5.5 (back), ceiling 5.2. The hall where every past room meets.
-   Left wall = CLASSROOM and TAVERN corners, punch clock (L3). Right wall = STUDY ROOM and MONITOR corners (a time card in each),
+   Left wall = CLASSROOM and TAVERN corners, the keepsake photo board (L3 clue), punch clock (L3). Right wall = STUDY ROOM and MONITOR corners,
    manuscript desk (L4). Back = wall safe (L5), calligraphy, poster, the "지나온 이야기" bookshelf. Front = grandfather clock (L1),
    step chest (L2), the gate and its sign-in stand (L6). Floor = the PAST / PRESENT / FUTURE compass from the theme image.
    This week the theme image IS a clue (posterClue): the floor compass answers L2. */
@@ -39,7 +39,7 @@ const LOCKS = [
   { id: 'L2', no: 2, name: '발판 상자', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '1j8mg7b', related: 'days',
     hints: ['연관 단서의 세 문장은 테마 포스터와 짝입니다. 이번 주는 테마 이미지가 단서예요. 방 바닥의 나침반도 같은 그림입니다.', '3 days ago는 PAST, After …는 FUTURE, Today는 PRESENT. 문장 속 숫자번째 글자를 차례로 뽑으세요(PAST의 3번째, FUTURE의 3번째와 6번째, PRESENT의 1번째).'] },
   { id: 'L3', no: 3, name: '타임카드 기록기', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: 'vhepju', related: 'times',
-    hints: ['기록기의 카드꽂이가 비어 있습니다. 홀 양쪽의 네 코너(교실·술집·책상·모니터)에 흩어진 타임카드 네 장을 찾으세요.', '카드마다 찍힌 IN 시각을 네 자리 숫자로 읽어(예: 08:05 → 0805) 모두 더하세요.'] },
+    hints: ['연관 단서의 네 곳은 지나온 방들입니다. 그곳에 도착한 순간을 담아 둔 무언가가 이 홀에 걸려 있어요.', '왼쪽 벽 기념사진 중 교실·술집·책상·모니터 사진만 고르세요. 사진 구석에 찍힌 시각을 네 자리 숫자로 읽어(예: 08:05 → 0805) 모두 더합니다.'] },
   { id: 'L4', no: 4, name: '원고함', type: '한글 5자리', mech: 'text', len: 5, hash: '1uir1on', related: 'symbols',
     hints: ['연관 단서의 특수문자는 책장 「지나온 이야기」 다섯 권 속에 숨어 있습니다. *는 아무 글자 한 자, 즉 특수문자 바로 앞 글자입니다.', '특수문자 바로 앞 글자를 순서대로 모으면 다섯 글자가 됩니다. %로 얻은 글자에는 「미음 안 받을 용기」(ㅁ을 받지 않음), &로 얻은 글자에는 「기역 안 하는 법」(ㄱ을 쓰지 않음)을 적용해 받침을 빼세요.'] },
   { id: 'L5', no: 5, name: '벽금고', type: '숫자 키패드', mech: 'keypad', set: DIGITS, hash: 'wkektb', related: 'count',
@@ -53,19 +53,16 @@ const LOCKS = [
 const CAPTIONS = {
   L1: ['괘종시계 문이 딸깍 열렸다. 멈춰 있던 진자가 다시 흔들린다.', '게이트 옆 벽에 메모 한 장이 내려앉았다.'],
   L2: ['발판 상자가 열렸다. 낡은 운동화 한 켤레가 들어 있다. 한 걸음씩, 여기까지 걸어왔다.', '왼쪽 벽 타임카드 기록기 옆에 메모가 나타났다.'],
-  L3: ['기록기가 카드 네 장을 차례로 삼켰다. 교실에서 모니터 앞까지, 지나온 시간이 한 줄로 찍혀 나온다.', '오른쪽 책상 위 벽에 액자가 떠올랐다.'],
+  L3: ['기록기가 카드를 뱉었다. 교실에서 모니터 앞까지, 지나온 시간이 한 장에 찍혀 있다.', '오른쪽 책상 위 벽에 액자가 떠올랐다.'],
   L4: ['원고함이 열렸다. 남의 이야기가 아니라, 처음부터 끝까지 내 이야기였다.', '뒤쪽 벽에 종이 한 장이 붙었다.'],
   L5: ['벽금고가 열렸다. 쓰다 만 시 한 편이 접혀 있다. 내일은 이어 쓸 수 있을 것 같다.', '게이트 앞 서명대에 불이 들어왔다.'],
   L6: ['이름을 적자 T-GATE의 빗장이 풀렸다.', '문틈으로 햇살이 쏟아진다.'],
 };
 
-/* L3: four punched time cards, one left in each corner of the hall that stands for a past room (weeks 1~4).
-   The original game summed the posting times of the four blog posts; the cards carry those times. */
-const CARDS = [
-  { id: 'c_card1', label: 'CLASSROOM', name: '교실', wk: 1, time: '17:40', side: -1, z: -2.6, spot: '교실 책상 위' },
-  { id: 'c_card2', label: 'TAVERN', name: '술집', wk: 2, time: '00:43', side: -1, z: 0.9, spot: '술집 카운터 위' },
-  { id: 'c_card3', label: 'STUDY ROOM', name: '책상', wk: 3, time: '23:26', side: 1, z: -2.6, spot: '스탠드 아래' },
-  { id: 'c_card4', label: 'MONITOR', name: '모니터', wk: 4, time: '23:56', side: 1, z: 0.9, spot: '키보드 옆' },
+/* Decorative corners for the four past rooms of weeks 1~4, as on the theme image. */
+const CORNERS = [
+  { label: 'CLASSROOM', wk: 1, side: -1, z: -2.6 }, { label: 'TAVERN', wk: 2, side: -1, z: 0.9 },
+  { label: 'STUDY ROOM', wk: 3, side: 1, z: -2.6 }, { label: 'MONITOR', wk: 4, side: 1, z: 0.9 },
 ];
 
 /* the five answer-form stories of weeks 5~9, kept as the originals wrote them (symbols included) */
@@ -83,11 +80,9 @@ const CLUES = {
   c_poem: { title: '시를 쓸 수 있는 시간', where: '강대 위', media: [{ type: 'img', src: 'assets/poem.webp', alt: '시 「시를 쓸 수 있는 시간」. 시를 쓸 수 있는 시간은 많이 없다 / 지금도 시를 위한 시간은 아니다 …' }] },
   c_story: { title: '지나온 이야기', where: '뒤쪽 책장 · 다섯 권', media: [{ type: 'text', html: '<div class="stories">' + STORIES.map(([t, b]) => `<article><h3>${esc(t)}</h3><p>${esc(b)}</p></article>`).join('') + '</div>' }] },
 };
-CARDS.forEach(c => {
-  CLUES[c.id] = { title: `타임카드 · ${c.label}`, where: `${c.side < 0 ? '왼쪽' : '오른쪽'} · ${c.spot}`, media: [{ type: 'text', html:
-    `<div class="tcard"><div class="tc-h"><b>TIME CARD</b><span>No. 0${c.wk}</span></div><div class="tc-r"><span>장소</span><b>${c.name} · ${c.label}</b></div>`
-    + `<table><tr><th>IN</th><th>OUT</th></tr><tr><td class="stamp">${c.time}</td><td></td></tr><tr><td></td><td></td></tr></table></div>` }] };
-});
+/* L3: a cork board of keepsake photos (weeks 1~8). Old-camera stamps carry the times (no dates, by request); only the four places named on the
+   L3 memo count (교실 17:40, 술집 00:43, 책상 23:26, 모니터 23:56 = 6465). The original game used the posting times of four blog posts. */
+CLUES.c_photos = { title: '기념사진 벽', where: '왼쪽 벽 · 코르크 보드', media: [{ type: 'img', src: 'assets/photos.webp', alt: '코르크 보드에 꽂힌 폴라로이드 사진 여덟 장. 카지노 10:50, 술집 00:43, 은행 04:10, 모니터 화면 23:56, 교실 17:40, 대화의 방 02:30, 책상 23:26, 무대 창가 21:15. 사진마다 구석에 주황색 시각 도장이 찍혀 있다.', caption: '사진을 누르면 크게 볼 수 있어요.' }] };
 
 const RELATED = {
   days: { title: '세 개의 시간', media: [{ type: 'img', src: 'assets/days.webp', alt: '3 days ago / After 3 days and 6 hours / Today at 1 PM' }] },
@@ -264,23 +259,6 @@ function buildFront() {
   column(-5.3, 4.95); column(5.3, 4.95);
 }
 
-function cardTex(c) {
-  return tex(256, 400, (g, w, h) => {
-    g.fillStyle = '#efe4c8'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#3a2a14'; g.font = '700 34px Cinzel, serif'; g.textAlign = 'center'; g.fillText('TIME CARD', w / 2, 46);
-    g.font = '600 22px "IBM Plex Mono", monospace'; g.fillText(`No. 0${c.wk} · ${c.label}`, w / 2, 82);
-    g.strokeStyle = '#a8946a'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(16, 110 + i * 46); g.lineTo(w - 16, 110 + i * 46); g.stroke(); }
-    g.beginPath(); g.moveTo(w / 2, 110); g.lineTo(w / 2, 340); g.stroke();
-    g.fillStyle = '#6a5638'; g.font = '600 20px "IBM Plex Mono", monospace'; g.fillText('IN', w / 4, 140); g.fillText('OUT', w * 3 / 4, 140);
-    g.fillStyle = '#b02a3a'; g.font = '700 34px "IBM Plex Mono", monospace'; g.fillText(c.time, w / 4, 190);
-  });
-}
-function cardOn(parent, c, x, y, z, ry = 0) {
-  const g = grp(x, y, z, ry, parent);
-  const m = plane(cardTex(c), 0.12, 0.19, true, { roughness: 0.9 }); m.rotation.x = -Math.PI / 2; m.position.y = 0.004; g.add(m);
-  makeInteract(g, 'clue', c.id, CLUES[c.id].title, 0.35);
-  return g;
-}
 function corner(c) {
   const X = c.side * 6, ry = -c.side * Math.PI / 2;
   const g = grp(X - c.side * 0.5, 0, c.z, ry);   /* local +z faces into the room, the wall is at local z = -0.5 */
@@ -297,7 +275,6 @@ function corner(c) {
     const ch = grp(0.05, 0, 0.55, 0.2, g); mesh(bx(0.4, 0.04, 0.38), M(0xc8a46a), 0, 0.44, 0, ch); mesh(bx(0.4, 0.34, 0.03), M(0xc8a46a), 0, 0.64, 0.18, ch);
     for (const [lx, lz] of [[-0.17, -0.16], [0.17, -0.16], [-0.17, 0.16], [0.17, 0.16]]) mesh(cy(0.012, 0.012, 0.44, 6), metal, lx, 0.22, lz, ch);
     mesh(bx(0.2, 0.03, 0.26), M(0x2a5a8a), -0.18, 0.775, 0.02, d);
-    cardOn(d, c, 0.14, 0.76, 0.04, 0.3);
   } else if (c.wk === 2) {
     /* tavern: a short bar counter, bottles on a wall shelf, two stools */
     mesh(bx(1.5, 1.02, 0.5), M(0x4a2a16, { roughness: 0.5 }), 0, 0.51, -0.05, g);
@@ -307,7 +284,6 @@ function corner(c) {
     for (const sx of [-0.4, 0.4]) { const st = grp(sx, 0, 0.55, 0, g); mesh(cy(0.18, 0.18, 0.06, 16), M(0x6a1a14, { roughness: 0.6 }), 0, 0.72, 0, st); mesh(cy(0.03, 0.03, 0.7, 8), b, 0, 0.36, 0, st); mesh(cy(0.16, 0.18, 0.03, 16), b, 0, 0.02, 0, st); }
     mesh(cy(0.04, 0.03, 0.12, 12), new THREE.MeshStandardMaterial({ color: 0xffd27a, transparent: true, opacity: 0.6, roughness: 0.1 }), -0.45, 1.13, 0.05, g);
     const lt = new THREE.PointLight(0xff9a50, 0.35, 2.6, 1.4); lt.position.set(0, 1.9, 0.3); g.add(lt); zl(1, lt);
-    cardOn(g, c, 0.25, 1.07, 0.02, -0.4);
   } else if (c.wk === 3) {
     /* study room: a bookcase and a side table with a desk lamp */
     mesh(bx(1.3, 1.9, 0.36), wd, 0, 0.95, -0.3, g);
@@ -317,7 +293,6 @@ function corner(c) {
     mesh(cy(0.012, 0.012, 0.36, 6), b, -0.12, 0.86, -0.05, tb); mesh(cy(0.06, 0.11, 0.12, 14, true), M(0x2a5a3a, { side: THREE.DoubleSide, emissive: 0x1a3a1a }), -0.12, 1.06, -0.05, tb);
     const lt = new THREE.PointLight(0xffc070, 0.45, 2.4, 1.4); lt.position.set(-0.12, 1.0, 0); tb.add(lt); zl(1, lt);
     mesh(bx(0.18, 0.05, 0.24), M(0x6a4a1a), 0.12, 0.705, 0.08, tb);
-    cardOn(tb, c, -0.06, 0.68, 0.1, 0.5);
   } else {
     /* monitor: a PC desk with a lit screen and a keyboard */
     const d = grp(0, 0, 0, 0, g);
@@ -330,14 +305,18 @@ function corner(c) {
     mesh(bx(0.46, 0.02, 0.16), M(0x2a2a2a), -0.05, 0.795, 0.08, d);
     mesh(bx(0.06, 0.02, 0.1), M(0x2a2a2a), 0.32, 0.795, 0.1, d);
     const lt = new THREE.PointLight(0x7ab8ff, 0.3, 2.2, 1.4); lt.position.set(0, 1.2, 0.3); d.add(lt); zl(1, lt);
-    cardOn(d, c, 0.4, 0.785, -0.02, -0.3);
   }
   collide(X - c.side * 0.5, c.z, 1.3, 1.7);
 }
 
 function buildLeft() {
   const X = -6;
-  CARDS.filter(c => c.side < 0).forEach(corner);
+  CORNERS.filter(c => c.side < 0).forEach(corner);
+  /* L3 clue: keepsake photo board between the CLASSROOM and TAVERN corners */
+  { const g = grp(X + 0.04, 0, -0.85, Math.PI / 2);
+    mesh(bx(1.62, 1.1, 0.04), M(0x5a3c1e, { roughness: 0.7 }), 0, 1.85, 0, g);
+    const ph = plane(imgTex('assets/photos.webp'), 1.5, 1.0, true, { roughness: 0.85 }); ph.position.set(0, 1.85, 0.025); g.add(ph);
+    makeInteract(g, 'clue', 'c_photos', CLUES.c_photos.title, 2.7); }
   /* L3: punch clock with a card rack */
   { const g = grp(X + 0.18, 0, 2.9, Math.PI / 2), b = brass();
     mesh(bx(0.5, 0.62, 0.3), M(0x3a4a3a, { metalness: 0.4, roughness: 0.4 }), 0, 1.55, 0, g);
@@ -345,8 +324,7 @@ function buildLeft() {
     mesh(bx(0.22, 0.04, 0.06), M(0x111111), 0, 1.38, 0.16, g);
     const lab = plane(goldSign('TIME CARD', 512, 110, 64, '#1a2a1a'), 0.36, 0.08, true, { emissive: 0x0a1a0a }); lab.position.set(0, 1.94, 0.152); g.add(lab);
     const rack = grp(0.62, 1.4, 0.02, 0, g); mesh(bx(0.4, 0.7, 0.04), darkWood(), 0, 0, 0, rack);
-    for (let i = 0; i < 4; i++) { mesh(bx(0.085, 0.03, 0.03), M(0x2a1a0c), -0.13 + i * 0.087, 0.0, 0.035, rack);
-      const n = plane(tex(64, 64, (t, w, h) => { t.fillStyle = '#e8dcc0'; t.fillRect(0, 0, w, h); t.fillStyle = '#3a2414'; t.font = '700 40px "IBM Plex Mono", monospace'; t.textAlign = 'center'; t.textBaseline = 'middle'; t.fillText(String(i + 1), w / 2, h / 2 + 2); }), 0.05, 0.05, true); n.position.set(-0.13 + i * 0.087, 0.22, 0.025); rack.add(n); }
+    for (let i = 0; i < 4; i++) { const cd = mesh(bx(0.08, 0.22, 0.005), M(0xf0e6cc), -0.13 + i * 0.087, 0.12, 0.03, rack); cd.rotation.z = (i - 1.5) * 0.04; }
     locks3d.L3 = padlock(g, -0.16, 1.3, 0.2, 0.45);
     makeInteract(g, 'lock', 'L3', '타임카드 기록기', 2.25);
     collide(X + 0.3, 2.9, 0.5, 1.4); }
@@ -359,7 +337,7 @@ function buildLeft() {
 
 function buildRight() {
   const X = 6;
-  CARDS.filter(c => c.side > 0).forEach(corner);
+  CORNERS.filter(c => c.side > 0).forEach(corner);
   /* L4: manuscript desk with a locked box */
   { const g = grp(X - 0.5, 0, 3.1, -Math.PI / 2), wd = darkWood(), b = brass();
     mesh(bx(1.6, 0.06, 0.72), wd, 0, 0.78, 0, g);
