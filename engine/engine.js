@@ -324,6 +324,7 @@ function mediaHTML(items) {
       <a class="btn primary" href="${esc(m.href)}" target="_blank" rel="noopener">${esc(m.label || '링크 열기')} ↗</a>
       ${m.note ? `<p class="mnote">${esc(m.note)}</p>` : ''}${m.fallback ? `<details class="fallback"><summary>링크가 열리지 않으면 여기서 보기</summary><div class="fbody">${esc(m.fallback)}</div></details>` : ''}</div>`;
     if (m.type === 'text') return `<div class="qbox">${m.html}</div>`;
+    if (m.type === 'widget') return `<div class="widget" data-media="${i}"></div>`;
     return '';
   }).join('');
 }
@@ -384,6 +385,12 @@ function wireMedia(root, items, list = players) {
       cover.replaceWith(f);
     });
     list.push({ stop: () => { el.querySelectorAll('iframe').forEach(f => f.remove()); } });
+  });
+  /* widget: the theme draws an interactive clue into el; mount may return a cleanup function */
+  root.querySelectorAll('.widget[data-media]').forEach(el => {
+    const m = items[+el.dataset.media]; let stop = null;
+    try { stop = m.mount(el, api); } catch (e) { console.error(e); el.textContent = '이 단서를 불러오지 못했습니다.'; }
+    list.push({ stop: () => { if (typeof stop === 'function') stop(); } });
   });
 }
 /* lightbox: fit to screen, then zoom (wheel, pinch, double tap, +/−) and drag to pan. Tapping the dark backdrop closes it. */
@@ -506,12 +513,12 @@ function openLock(id) {
     <div class="lockbox ${solved ? 'open' : ''}" id="lockbox"><div id="mech"></div>
       <div class="feedback ${solved ? 'ok' : ''}" id="fb">${solved ? '이미 열린 자물쇠입니다.' : ''}</div>
       <div class="actions">${solved ? '' : '<button class="btn primary" type="button" id="tryBtn">열어 보기</button>'}<button class="btn" type="button" data-close2>닫기</button></div>
-      <div class="kbhint">${MECH_HINT[L.mech] || ''}</div>
+      <div class="kbhint">${L.kbhint || MECH_HINT[L.mech] || ''}</div>
     </div>`, 'lock', relOk && R.media ? [['.rbody', R.media]] : null);
   $('#sheet [data-close2]').addEventListener('click', closeModal);
   wirePinButtons(false);
   const mech = $('#mech');
-  ({ dial: buildDial, keypad: buildKeypad, dir: buildDir, text: buildText, form: buildForm }[L.mech] || buildDial)(mech, L, solved);
+  ({ dial: buildDial, keypad: buildKeypad, dir: buildDir, text: buildText, form: buildForm, custom: buildCustom }[L.mech] || buildDial)(mech, L, solved);
   if (lockUI) lockUI.L = L;
   if (!solved) $('#tryBtn').addEventListener('click', () => submitLock(L));
 }
@@ -622,8 +629,15 @@ function buildForm(root, L, solved) {
   setTimeout(() => inps[0].focus(), 50);
   lockUI = { value: () => inps.some(i => !norm(i.value)) ? '' : inps.map(i => norm(i.value)).join('|'), key: () => false, typing: true };
 }
+/* custom: the theme builds the device. L.build(root, L, solved, ctx) returns { value(), key(e)?, typing?, before?() }.
+   before() runs on every "열어 보기"/Enter; returning false means the device handled it (e.g. a step of a multi-step device). */
+function buildCustom(root, L, solved) {
+  const ui = L.build(root, L, solved, { textField, norm, esc, sfx, toast, submit: () => submitLock(L), feedback: (msg, ok) => { const fb = $('#fb'); if (fb) { fb.className = 'feedback ' + (ok ? 'ok' : 'bad'); fb.textContent = msg; } } });
+  if (!solved && ui) lockUI = Object.assign({ key: () => false }, ui);
+}
 function submitLock(L) {
   if (!lockUI || state.solved[L.id]) return;
+  if (lockUI.before && lockUI.before() === false) return;
   const v = lockUI.value(); const box = $('#lockbox'), fb = $('#fb');
   if (!v) { fb.className = 'feedback bad'; fb.textContent = L.mech === 'form' ? '모든 칸을 채워 주세요.' : '먼저 암호를 입력하세요.'; return; }
   if ([].concat(L.hash).includes(hash(v))) {   /* a lock may accept several spellings (array of hashes) */

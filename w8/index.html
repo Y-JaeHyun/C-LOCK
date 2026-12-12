@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Core Time Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Gaegu:wght@400;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;600&family=JetBrains+Mono:wght@800&display=swap">
+<link rel="stylesheet" href="../engine/engine.css">
+<style>
+/* CORE TIME VAULT: T BANK lobby at dusk — polished marble, brass, a glowing clock held by a hooded keeper */
+:root { --ink: #0d0b08; --panel: #17130d; --panel-2: #211b12; --line: #4a3c24; --gold: #e2b35a; --neon: #ffd27a; --muted: #b0a184; --cream: #f4e9d2; }
+.screen h1 { font-family: 'Cinzel', serif; font-weight: 700; color: #f4e2b8; letter-spacing: .05em; text-shadow: 0 0 22px rgba(255,180,80,.45); font-size: clamp(34px, 5.4vw, 66px); }
+.screen h1 em { color: #ffd27a; }
+.brand { font-family: 'Cinzel', serif; font-weight: 700; font-size: 16px; letter-spacing: .06em; }
+#sStats .grade { font-family: 'Cinzel', serif; }
+
+/* 대화 단서 */
+.chat { display: flex; flex-direction: column; gap: 10px; font-family: 'IBM Plex Sans KR', sans-serif; font-size: 15px; }
+.chat .msg { display: flex; gap: 8px; align-items: flex-end; }
+.chat .msg.me { flex-direction: row-reverse; }
+.chat .who { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #6a5a40; color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+.chat .bub { background: #fff; color: #222; border-radius: 14px; padding: 8px 12px; max-width: 78%; box-shadow: 0 1px 0 rgba(0,0,0,.12); }
+.chat .me .bub { background: #ffe36b; }
+
+/* 광학 오버레이 퍼즐 (widget) */
+.ov { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
+.ov-stage { position: relative; width: 100%; max-width: 520px; aspect-ratio: 1; background: #05070a; border: 1px solid #2a3140; border-radius: 12px; overflow: hidden; display: grid; place-items: center; touch-action: none; }
+.ov-stage canvas { position: absolute; width: 90%; height: 90%; left: 5%; top: 5%; border-radius: 2px; }
+.ov-a { cursor: grab; touch-action: none; transform-origin: center center; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.ov-a.drag { cursor: grabbing; }
+.ov-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.ov-bar button { font: 600 13px 'IBM Plex Sans KR', sans-serif; color: var(--cream); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; cursor: pointer; }
+.ov-bar button:hover { border-color: var(--gold); }
+.ov-ang { font: 600 13px 'IBM Plex Mono', monospace; color: var(--muted); min-width: 44px; text-align: center; }
+.ov-help { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.5; }
+.pin .ov-bar button { padding: 5px 8px; font-size: 12px; }
+.pin .ov-help { display: none; }
+
+/* 구글폼 같은 반복 장치 (L6 custom lock) */
+.gform { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 520px; margin: 0 auto; background: #ece8f8; border-radius: 12px; padding: 12px; max-height: 46vh; overflow-y: auto; }
+.gform .gq { background: #fff; color: #202124; border: 1px solid #dadce0; border-radius: 8px; padding: 14px 16px; font-family: 'IBM Plex Sans KR', sans-serif; }
+.gform .gq.cur { border-left: 6px solid #673ab7; }
+.gform .gq.err { border-color: #d93025; }
+.gform .gq .tfield { width: 100%; align-items: stretch; }
+.gform .gq label { color: #202124 !important; font-size: 15px; font-weight: 500; }
+.gform .gq label::after { content: ' *'; color: #d93025; }
+.gform .gq .tinput { background: transparent !important; color: #202124 !important; border: 0 !important; border-bottom: 1px solid #c8c8c8 !important; border-radius: 0 !important; text-align: left !important; font-size: 15px !important; }
+.gform .gq .tinput:focus { border-bottom: 2px solid #673ab7 !important; outline: none; }
+.gform .gq .done { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; color: #5f6368; border-bottom: 1px solid #e0e0e0; padding: 6px 0 4px; margin-top: 8px; }
+.gform .gq .done b { color: #202124; font-weight: 500; }
+.gform .gq .done i { color: #1e8e3e; font-style: normal; }
+.gform .gq .gerr { display: flex; gap: 6px; align-items: center; color: #d93025; font-size: 13px; margin-top: 8px; }
+.gform .gq .gerr::before { content: '!'; display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid #d93025; border-radius: 50%; font-weight: 700; font-size: 11px; }
+.gform .gdesc { background: #fff; color: #202124; border: 1px solid #dadce0; border-radius: 8px; padding: 14px 16px; font-size: 15px; font-weight: 600; font-family: 'IBM Plex Sans KR', sans-serif; }
+.gform .ghead { background: #fff; border-top: 10px solid #673ab7; border-radius: 8px; padding: 12px 16px; color: #202124; font-family: 'IBM Plex Sans KR', sans-serif; }
+.gform .ghead b { font-size: 18px; } .gform .ghead small { display: block; color: #5f6368; margin-top: 4px; font-size: 12.5px; }
+@media (max-width: 420px) { .gform { padding: 8px; max-height: 42vh; } .gform .gq { padding: 12px; } }
+</style>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="../engine/engine.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>

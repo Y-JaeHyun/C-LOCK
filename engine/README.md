@@ -50,6 +50,10 @@ After the last lock the spark flies to the exit door. Door → walk out → fire
 - `mech: 'dir'` direction lock. Answer string is the Korean words joined by `/`, e.g. `위/왼/아/오`.
 - `mech: 'text'` free text (Korean). `len` shows a counter, `label` the field label. Spaces/punctuation are stripped.
 - `mech: 'form'` with `fields: [{ label, long? }]`; answer is the stripped fields joined by `|`.
+- `mech: 'custom'` with `build(root, L, solved, ctx)`: the theme draws its own device. Return `{ value(), key?(e), typing?, before?() }`;
+  `before()` runs on every 열어 보기/Enter and returning `false` stops there (use it for steps of a multi-step device).
+  `ctx` = `{ textField(root, label, len, long, solved), norm, esc, sfx, toast, submit(), feedback(msg, ok) }`. `kbhint` on the lock replaces the key hint line.
+  Example: w8 L6 (a Google-Form-like chain of fields).
 - `hash` = `BackStage.hash(answer)` (salted FNV, base36), or an array of hashes to accept several spellings. Never put
   plain answers in the theme. Compute with node:
   `node -e "function h(s){let x=0x811c9dc5;for(const c of ('bs5:'+s)){x^=c.charCodeAt(0);x=Math.imul(x,0x01000193)>>>0;}return x.toString(36)} console.log(h('YOUTH'))"`
@@ -61,6 +65,7 @@ After the last lock the spark flies to the exit door. Door → walk out → fire
 { type: 'youtube', id: 'VIDEO_ID', start?, title, label?, note?, cover? }    // click-to-load embed + "유튜브에서 열기 ↗"; cover:false hides the thumbnail (use for song clues)
 { type: 'link', href, label, title?, note?, fallback? }                      // new tab; fallback text in a <details>
 { type: 'text', html: '<p>...</p>' }                                          // paper box
+{ type: 'widget', mount: (el, api) => cleanup? }                              // theme draws an interactive clue into el (also in pinned cards); return a stop function if it needs one
 ```
 A clue with audio or youtube gets a speaker marker in the room. Copyrighted songs are never hosted: use `youtube` with the
 official video. Captions are what the STT heard, timed in seconds.
