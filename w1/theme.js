@@ -1,5 +1,6 @@
 /* CLASSROOM (1주차): 타임고등학교 3학년 4반. Theme data and room for the Back Stage engine.
-   Room: x -6..6 (left wall = windows + exit door, right wall = lockers), z -5.5 (blackboard) .. 5.5 (back wall), ceiling 3.8. */
+   Room: x -6..6 (left wall = windows + exit door, right wall = lockers), z -5.5 (blackboard) .. 5.5 (back wall), ceiling 3.8.
+   Front: teacher's desk (L1), a backpack on a chair (L6), the wall safe under the clock (L5), the classroom TV cabinet in the corner (L4). */
 (() => {
 'use strict';
 const api = BackStage.api;
@@ -14,11 +15,11 @@ const LOCKS = [
     hints: ['연관 단서 「교실 좌석표」는 책상 위 「시간표」와 짝입니다.', '시간표는 교탁이 아래, 좌석표는 교탁이 위에 있습니다. 시간표를 180도 돌려 좌석표에 겹친 뒤, 파랑 → 노랑 → 빨강 → 검정 순서로 색칠된 칸의 좌석 번호를 읽으세요.'] },
   { id: 'L3', no: 3, name: '반장 선거 투표함', type: '방향 자물쇠', mech: 'dir', hash: 'ikrtwo', related: 'posters',
     hints: ['연관 단서 「반장 후보 포스터」는 창가 라디오의 「노래」와 짝입니다.', '노래가 "오른손/왼손"을 부를 때마다 지금 후보가 그 손으로 가리키는 방향을 적고, "Put your hands up"이 나오면 다음 후보로 넘어가세요. 왼손·오른손은 포스터를 보는 사람 기준입니다.'] },
-  { id: 'L4', no: 4, name: '방송 앰프', type: '한글 4글자', mech: 'text', len: 4, label: '한글 4글자', hash: '1m7lelp', related: 'questions',
+  { id: 'L4', no: 4, name: '교실 TV', type: '한글 4글자', mech: 'text', len: 4, label: '한글 4글자', hash: '1m7lelp', related: 'questions',
     hints: ['연관 단서 「영어 듣기 문제지」는 책상 위 「영어듣기 MP3」와 짝입니다.', '음성 속 실제 문제 문구와 문제지를 비교해 바뀐 글자를 찾고, 바뀌기 전의 원래 글자를 문제 번호 순서대로 이으세요.'] },
   { id: 'L5', no: 5, name: '시계 아래 금고', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: 'bzajx2', related: 'letter',
     hints: ['연관 단서 「가정통신문」은 오른쪽 책상 위 「OMR 카드」와 짝입니다.', 'OMR의 문항 번호는 통신문 본문의 줄 번호, 마킹한 답 번호는 그 줄의 몇 번째 글자(띄어쓰기 제외)입니다. 문항 순서대로 글자를 모아 읽고 숫자로 바꾸세요.'] },
-  { id: 'L6', no: 6, name: '교내 인터폰', type: '기타 장치 · 입력 2칸', mech: 'form', related: 'intercom',
+  { id: 'L6', no: 6, name: '책가방', type: '기타 장치 · 입력 2칸', mech: 'form', related: 'intercom',
     fields: [{ label: '내가 몇 학년 몇 반이었더라?' }, { label: '우리 학교 교훈은 무엇이었지?', long: true }],
     hash: ['15vf2gh', '1gzsqn5', '1k6er64'],
     hints: ['이야기 속 교실과, 칠판 왼쪽 「타임고등학교 교훈」 액자에 답이 있습니다.', '첫 칸은 이 교실(3학년 4반), 둘째 칸은 교훈 액자의 문장 그대로입니다.'] },
@@ -27,9 +28,9 @@ const LOCKS = [
 const CAPTIONS = {
   L1: ['교탁 서랍이 덜컥 열렸다. 몽당 분필 하나가 굴러 나온다.', '사물함 위 빈 게시판에 좌석표가 스르르 떠올랐다.'],
   L2: ['사물함 문이 삐걱 열렸다. 낯익은 이름표가 붙어 있다.', '교실 뒤 게시판에 반장 선거 포스터 네 장이 나붙었다.'],
-  L3: ['투표함이 열리고, 어디선가 박수 소리가 들린다.', '방송 앰프 옆에 영어 듣기 문제지 한 장이 내려앉았다.'],
-  L4: ['앰프가 지직거리며 켜졌다. 듣기 평가 시작 종소리.', '시계 아래 게시판에 가정통신문 한 장이 붙었다.'],
-  L5: ['금고가 열리자 거꾸로 돌던 시계 바늘이 멈췄다.', '인터폰 화면이 켜졌다. 누군가 우리 반을 묻는다.'],
+  L3: ['투표함이 열리고, 어디선가 박수 소리가 들린다.', '교실 TV 장 선반에 영어 듣기 문제지 한 장이 내려앉았다.'],
+  L4: ['TV가 지직거리며 켜졌다. 듣기 평가 방송이 시작된다.', '시계 아래 게시판에 가정통신문 한 장이 붙었다.'],
+  L5: ['금고가 열리자 거꾸로 돌던 시계 바늘이 멈췄다.', '교탁 옆 책가방에 이름표가 매달렸다. 내가 몇 반이었는지 묻는다.'],
   L6: ['"시키는 대로 공부하면 대학 간다!" 외침이 복도까지 울린다.', '교실 뒷문 위 램프 여섯 개가 모두 초록으로 바뀌었다.'],
 };
 
@@ -60,7 +61,7 @@ const RELATED = {
   posters: { title: '반장 후보 포스터', media: [{ type: 'img', src: 'assets/posters.webp', alt: '반장 후보 1~4번 포스터. 후보마다 두 손으로 방향을 가리킨다. 문구: 여러분의 선택이 반을 바꿉니다!' }] },
   questions: { title: '영어 듣기 문제지', media: [{ type: 'text', html: '<p><b>1번</b> 대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시길.</p><p><b>2번</b> 대화를 듣고, 여자의 마지막 말에 대한 남자의 응원으로 가장 적절한 것을 고르시오.</p><p><b>9번</b> 대화를 듣고, 남자가 환불할 금액을 고르시오.</p><p><b>15번</b> 다음 상황 설명을 듣고, 스티브가 캐시에게 할 말로 가장 친절한 것을 고르시오.</p>' }] },
   letter: { title: '가정통신문', media: [{ type: 'img', src: 'assets/letter.webp', alt: '타임고등학교 가정통신문 제47호 "시계가 고장나서 하교가 늦었습니다". 왼쪽 위에 시계 로고.', small: true }] },
-  intercom: { title: '인터폰 화면', media: [{ type: 'text', html: '<p>다섯 번째 암호까지 클리어하다니 훌륭한걸? 이제 학교를 떠날 때가 된 듯 한데, 내가 우리 반을 잘 기억하고 있는지 테스트 해볼까?</p><p><b>내가 몇 학년 몇 반이었더라? *</b></p><p><b>우리 학교 교훈은 무엇이었지? 오랜만에 외쳐 보자! *</b></p>' }] },
+  intercom: { title: '책가방 이름표', media: [{ type: 'text', html: '<p>다섯 번째 암호까지 클리어하다니 훌륭한걸? 이제 학교를 떠날 때가 된 듯 한데, 내가 우리 반을 잘 기억하고 있는지 테스트 해볼까?</p><p><b>내가 몇 학년 몇 반이었더라? *</b></p><p><b>우리 학교 교훈은 무엇이었지? 오랜만에 외쳐 보자! *</b></p>' }] },
 };
 
 /* ---------------------------------------------------------------- textures */
@@ -121,7 +122,7 @@ function drawNight(g, w, h) {
 }
 
 /* ---------------------------------------------------------------- room */
-let clockTex, clockT = 0, clockStop = false, tube;
+let clockTex, clockT = 0, clockStop = false, tube, tvScreen = null;
 const HH = 3.8;
 function buildRoom() {
   /* light: cold night through the windows, a flickering fluorescent tube, a warm lamp at the front */
@@ -186,26 +187,28 @@ function buildFront() {
     makeInteract(g, 'lock', 'L1', '교탁 서랍', 1.55);
     collide(0.2, -4.25, 1.4, 0.75); }
 
-  /* broadcast amp on a side table — L4; the question sheet lands here */
-  { const g = grp(1.9, 0.16, -4.35, 0);
-    mesh(bx(0.8, 0.04, 0.55), M(0x6a4a2c), 0, 0.7, 0, g);
-    [[-0.36, -0.24], [0.36, -0.24], [-0.36, 0.24], [0.36, 0.24]].forEach(([x, z]) => mesh(bx(0.04, 0.7, 0.04), M(0x4a3020), x, 0.35, z, g));
-    const amp = mesh(bx(0.5, 0.18, 0.32), M(0x1c1c1e, { roughness: 0.4 }), -0.05, 0.81, -0.06, g);
-    const lcd = tex(256, 64, (c, w, h) => { c.fillStyle = '#0e1a12'; c.fillRect(0, 0, w, h); c.fillStyle = '#8cf0a8'; c.font = '600 30px "IBM Plex Sans KR", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ㄱ ㄴ ㄷ ㄹ', w / 2, h / 2 + 2); });
-    const lm = plane(lcd, 0.22, 0.055, true, { emissive: 0x1a3a22, roughness: 0.4 }); lm.position.set(-0.1, 0.84, 0.101); g.add(lm);
-    for (let i = 0; i < 3; i++) mesh(cy(0.022, 0.022, 0.02, 12), M(0xb8b8b8, { metalness: 0.8, roughness: 0.3 }), 0.08 + i * 0.06, 0.8, 0.105, g).rotation.x = Math.PI / 2;
-    mesh(cy(0.012, 0.015, 0.22, 8), M(0x222222), 0.22, 0.98, -0.12, g);
-    mesh(new THREE.SphereGeometry(0.035, 10, 8), M(0x333333), 0.22, 1.1, -0.12, g);
-    /* desk lamp */
-    mesh(cy(0.08, 0.09, 0.03, 16), M(0x2a2a2a), -0.3, 0.73, 0.15, g);
-    mesh(cy(0.012, 0.012, 0.36, 8), M(0x2a2a2a), -0.3, 0.9, 0.15, g);
-    mesh(cy(0.04, 0.11, 0.12, 16, true), M(0xd8c39a, { side: THREE.DoubleSide, emissive: 0x6a4a1a }), -0.3, 1.07, 0.15, g);
-    const sheet = plane(tex(512, 680, (c, w, h) => { c.fillStyle = '#f6f2e8'; c.fillRect(0, 0, w, h); c.fillStyle = '#222'; c.font = '700 34px "IBM Plex Sans KR", sans-serif'; c.fillText('영어 듣기 문제지', 40, 70); c.font = '400 22px "IBM Plex Sans KR", sans-serif'; const L = ['1번 ...응답으로 가장 적절한 것을 고르시길.', '2번 ...남자의 응원으로 가장 적절한 것을', '9번 ...남자가 환불할 금액을 고르시오.', '15번 ...가장 친절한 것을 고르시오.']; L.forEach((s, i) => c.fillText(s, 40, 150 + i * 110)); }), 0.3, 0.4, true);
-    sheet.rotation.x = -Math.PI / 2; sheet.rotation.z = -0.25; sheet.position.set(0.2, 0.725, 0.1); sheet.visible = false; g.add(sheet);
-    props.L4 = { kind: 'fade', m: sheet, drop: -0.3 };
-    makeInteract(g, 'lock', 'L4', '방송 앰프', 1.4);
-    amp.userData.proxy = g;
-    collide(1.9, -4.35, 0.9, 0.65); }
+  /* a student's backpack on a chair beside the teacher's desk — L6; its name tag appears after L5 */
+  { const g = grp(2.05, 0.16, -4.15, -0.35), wood = M(0xc8a46a, { roughness: 0.6 }), metal = M(0x5a5a5a, { metalness: 0.6, roughness: 0.4 });
+    mesh(bx(0.42, 0.04, 0.4), wood, 0, 0.44, 0, g); mesh(bx(0.42, 0.36, 0.03), wood, 0, 0.66, -0.19, g);
+    [[-0.18, -0.17], [0.18, -0.17], [-0.18, 0.17], [0.18, 0.17]].forEach(([x, z]) => mesh(cy(0.012, 0.012, 0.44, 6), metal, x, 0.22, z, g));
+    const bag = grp(0, 0.46, -0.02, 0, g), navy = M(0x23365a, { roughness: 0.85 }), dk = M(0x18243e, { roughness: 0.85 });
+    mesh(bx(0.34, 0.42, 0.18), navy, 0, 0.21, 0, bag);
+    mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.34, 16, 1, false, 0, Math.PI), navy, 0, 0.42, 0, bag).rotation.z = Math.PI / 2;
+    mesh(bx(0.26, 0.18, 0.06), dk, 0, 0.13, 0.11, bag);
+    mesh(bx(0.24, 0.012, 0.012), M(0xb8b8b8, { metalness: 0.8, roughness: 0.3 }), 0, 0.225, 0.141, bag);
+    mesh(cy(0.012, 0.012, 0.03, 6), M(0xd8d8d8, { metalness: 0.8 }), 0.1, 0.205, 0.145, bag);
+    for (const sx of [-1, 1]) { const st = mesh(bx(0.04, 0.4, 0.015), dk, sx * 0.1, 0.22, -0.1, bag); st.rotation.x = 0.12; }
+    const handle = mesh(new THREE.TorusGeometry(0.04, 0.008, 6, 14, Math.PI), dk, 0, 0.52, 0, bag); void handle;
+    mesh(bx(0.08, 0.06, 0.005), M(0xffd400), -0.09, 0.32, 0.091, bag);
+    locks3d.L6 = padlock(bag, 0.02, 0.16, 0.16, 0.5);
+    /* name tag hanging from the handle (L6 related) */
+    const tag = grp(0.09, 0.47, 0.05, 0.2, bag);
+    mesh(cy(0.003, 0.003, 0.08, 4), M(0x222222), 0, 0.02, 0, tag).rotation.z = 0.6;
+    const tt = plane(tex(256, 160, (c, w, h) => { c.fillStyle = '#fff8e0'; c.fillRect(0, 0, w, h); c.strokeStyle = '#3a6ab0'; c.lineWidth = 6; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = '#1a2a4a'; c.font = '700 30px "IBM Plex Sans KR", sans-serif'; c.textAlign = 'center'; c.fillText('이름표', w / 2, 50); c.font = '600 24px "IBM Plex Sans KR", sans-serif'; c.fillText('_학년 _반', w / 2, 100); c.fillText('교훈 : ________', w / 2, 136); }), 0.1, 0.065, true, { roughness: 0.8 });
+    tt.position.set(0, -0.05, 0.004); tag.add(tt); tag.visible = false;
+    props.L6 = { kind: 'fade', m: tag, drop: 0.12 };
+    makeInteract(g, 'lock', 'L6', '책가방', 1.4);
+    collide(2.05, -4.15, 0.6, 0.6); }
 
   /* clock (runs backwards), notice board for the letter, wall safe — L5 */
   clockTex = tex(256, 256, () => {}); drawClock();
@@ -224,20 +227,35 @@ function buildFront() {
     makeInteract(g, 'lock', 'L5', '시계 아래 금고', 1.3);
     collide(3.9, -5.15, 0.7, 0.6); }
 
-  /* intercom + CCTV — L6 */
-  { const g = grp(5.2, 0, -5.44, 0);
-    mesh(bx(0.42, 0.62, 0.06), M(0xd6d2c6, { roughness: 0.5 }), 0, 1.55, 0, g);
-    const off = tex(256, 192, (c, w, h) => { c.fillStyle = '#05080a'; c.fillRect(0, 0, w, h); c.fillStyle = '#1a2228'; c.font = '600 22px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.fillText('- - -', w / 2, h / 2); });
-    const on = tex(256, 192, (c, w, h) => { c.fillStyle = '#0d2a3a'; c.fillRect(0, 0, w, h); c.fillStyle = '#cfefff'; c.font = '600 20px "IBM Plex Sans KR", sans-serif'; c.textAlign = 'center'; c.fillText('몇 학년 몇 반?', w / 2, 70); c.fillText('교훈은?', w / 2, 110); c.fillStyle = '#5fd3ff'; c.fillRect(40, 140, w - 80, 4); });
-    const sm = plane(off, 0.3, 0.225); sm.position.set(0, 1.66, 0.032); g.add(sm);
-    props.L6 = { kind: 'screen', mat: sm.material, on };
-    for (let i = 0; i < 6; i++) mesh(cy(0.018, 0.018, 0.012, 10), M(0x888888), -0.08 + (i % 3) * 0.08, 1.4 - Math.floor(i / 3) * 0.06, 0.035, g).rotation.x = Math.PI / 2;
-    makeInteract(g, 'lock', 'L6', '교내 인터폰', 2.05); }
-  { const g = grp(5.55, 3.3, -5.35, -0.6);
-    mesh(bx(0.08, 0.08, 0.2), M(0xdedad0), 0, 0.05, 0.1, g);
-    mesh(bx(0.16, 0.12, 0.3), M(0xeae6dc), 0, -0.05, 0.25, g);
-    const led = mesh(new THREE.SphereGeometry(0.015, 8, 6), Bm(0xff2020), 0.05, -0.02, 0.405, g);
-    tickers.push(t => led.material.color.setHex(Math.floor(t * 1.5) % 2 ? 0xff2020 : 0x300808)); }
+  /* the classroom TV: a CRT in a tall wooden cabinet with its doors open, VCR shelf below — L4; the question sheet lands on the shelf */
+  { const g = grp(5.05, 0, -4.95, -0.25), wd = M(0xb8783a, { roughness: 0.55 }), dkw = M(0x8a5428, { roughness: 0.6 });
+    mesh(bx(1.0, 0.05, 0.62), wd, 0, 2.02, 0, g); mesh(bx(1.0, 0.05, 0.62), wd, 0, 0.03, 0, g);
+    for (const sx of [-1, 1]) mesh(bx(0.04, 2.0, 0.62), wd, sx * 0.48, 1.02, 0, g);
+    mesh(bx(0.96, 2.0, 0.03), dkw, 0, 1.02, -0.3, g);
+    mesh(bx(0.92, 0.04, 0.6), wd, 0, 0.95, 0, g);
+    /* open doors */
+    for (const sx of [-1, 1]) { const hinge = grp(sx * 0.5, 1.02, 0.31, 0, g); hinge.rotation.y = sx * 1.9; mesh(bx(0.5, 1.98, 0.03), wd, -sx * 0.25, 0, 0, hinge); mesh(bx(0.03, 0.12, 0.03), M(0xc9a13a, { metalness: 0.7 }), -sx * 0.44, 0, 0.025, hinge); }
+    /* CRT */
+    const tv = grp(0, 0.97, -0.02, 0, g), shell = M(0x5a5a5c, { roughness: 0.45 });
+    mesh(bx(0.84, 0.66, 0.5), shell, 0, 0.36, -0.02, tv);
+    mesh(bx(0.86, 0.68, 0.04), M(0x3a3a3c, { roughness: 0.4 }), 0, 0.36, 0.24, tv);
+    const offT = tex(256, 192, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#2a2e30'); gr.addColorStop(1, '#0c0e10'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.06)'; c.fillRect(20, 14, 90, 40); });
+    const onT = tex(512, 384, (c, w, h) => { c.fillStyle = '#1a3a8a'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.font = '700 44px "IBM Plex Sans KR", sans-serif'; c.textAlign = 'center'; c.fillText('영어 듣기 평가', w / 2, 150); c.font = '600 28px "IBM Plex Sans KR", sans-serif'; c.fillText('방송 중 · 3학년 4반', w / 2, 210); c.fillStyle = 'rgba(255,255,255,.08)'; for (let y = 0; y < h; y += 4) c.fillRect(0, y, w, 1); });
+    const scr = mesh(new THREE.PlaneGeometry(0.66, 0.5), Bm(0xffffff, { map: offT }), 0, 0.38, 0.262, tv);
+    tvScreen = { mat: scr.material, on: onT };
+    mesh(bx(0.14, 0.03, 0.01), M(0x888888), 0.28, 0.08, 0.262, tv);
+    /* VCR and the locked drawer below */
+    mesh(bx(0.7, 0.12, 0.42), M(0x1c1c1e, { roughness: 0.4 }), 0, 0.72, 0.02, g);
+    const led = plane(tex(128, 32, (c, w, h) => { c.fillStyle = '#0a0a0a'; c.fillRect(0, 0, w, h); c.fillStyle = '#4af07a'; c.font = '600 22px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.fillText('--:--', w / 2, 24); }), 0.12, 0.03, false); led.position.set(0.18, 0.72, 0.232); g.add(led);
+    mesh(bx(0.86, 0.5, 0.04), dkw, 0, 0.32, 0.3, g);
+    mesh(bx(0.18, 0.03, 0.03), M(0xc9a13a, { metalness: 0.7 }), 0, 0.45, 0.33, g);
+    locks3d.L4 = padlock(g, 0.0, 0.33, 0.35, 0.7);
+    const sheet = plane(tex(512, 680, (c, w, h) => { c.fillStyle = '#f6f2e8'; c.fillRect(0, 0, w, h); c.fillStyle = '#222'; c.font = '700 34px "IBM Plex Sans KR", sans-serif'; c.fillText('영어 듣기 문제지', 40, 70); c.font = '400 22px "IBM Plex Sans KR", sans-serif'; const L = ['1번 ...응답으로 가장 적절한 것을 고르시길.', '2번 ...남자의 응원으로 가장 적절한 것을', '9번 ...남자가 환불할 금액을 고르시오.', '15번 ...가장 친절한 것을 고르시오.']; L.forEach((t2, i) => c.fillText(t2, 40, 150 + i * 110)); }), 0.26, 0.34, true);
+    sheet.rotation.x = -Math.PI / 2; sheet.rotation.z = 0.2; sheet.position.set(-0.22, 0.99, 0.12); sheet.visible = false; g.add(sheet);
+    props.L4 = { kind: 'fade', m: sheet, drop: -0.3 };
+    makeInteract(g, 'lock', 'L4', '교실 TV', 2.3);
+    collide(5.05, -4.95, 1.1, 0.8); }
+
 }
 
 function buildLeft() {
@@ -441,10 +459,8 @@ function makeScenes() {
 BackStage.run({
   id: 'w1', week: 1, title: 'CLASSROOM', titleHTML: 'CLASS<em>ROOM</em>', tag: '타임고등학교 3학년 4반', docTitle: 'Classroom',
   poster: 'assets/poster.webp', posterAlt: '불 꺼진 3학년 4반 교실. 칠판, 교탁, 단서가 놓인 책상들',
-  intro: ['여긴 참 오랜만이네. 내가 졸업했던 타임고등학교 3학년 4반 교실. 그때의 나는 반장도 했고 공부도 하란대로 잘했던 모범생이었다.',
-    '어른들이 시키는 대로 내신 관리하고 생기부 챙기고 수능 공부했지. 근데 지금 생각해 보면 우리 학교, 참 유난스럽고 숨 막히는 곳이긴 했다. 그땐 적당히 명문대만 가면, 알아서 내 세상이 열릴 줄 알았는데 말이야.'],
-  fonts: ['700 32px Gaegu'],
-  fontSample: '당번표 월화수목금 김민수 이서연 박지훈 최유진 정현우 오늘의 명언 너 자신을 알라 D-100 수능까지 우리 반 게시판 투 표 함 영어 듣기 문제지 몇 학년 몇 반 교훈은 서시 죽는 날까지 하늘을 우러러 한 점 부끄럼이 없기를 잎새에 이는 바람에도 나는 괴로워했다 Not Found ㄱㄴㄷㄹ',
+    fonts: ['700 32px Gaegu'],
+  fontSample: '영어 듣기 평가 방송 중 이름표 학년 반 교훈 당번표 월화수목금 김민수 이서연 박지훈 최유진 정현우 오늘의 명언 너 자신을 알라 D-100 수능까지 우리 반 게시판 투 표 함 영어 듣기 문제지 몇 학년 몇 반 교훈은 서시 죽는 날까지 하늘을 우러러 한 점 부끄럼이 없기를 잎새에 이는 바람에도 나는 괴로워했다 Not Found ㄱㄴㄷㄹ',
   sky: 0x06080a, fog: [8, 20], exposure: 0.95,
   player: { x: -0.8, z: 4.35, yaw: 0.0, pitch: -0.05 },
   bounds: [-5.65, 5.65, -5.15, 5.15],
@@ -452,32 +468,32 @@ BackStage.run({
   cut: {
     L2: { at: [5.9, 2.35, 3.5], view: [3.5, 2.1, 3.5], color: 0xffe9b0 },
     L3: { at: [2.0, 1.9, 5.4], view: [2.0, 2.0, 3.4], color: 0xffd36b },
-    L4: { at: [2.1, 0.92, -4.25], view: [1.9, 1.95, -2.7], color: 0x8cd0ff },
+    L4: { at: [4.85, 1.0, -4.85], view: [3.4, 1.8, -2.7], color: 0x8cd0ff },
     L5: { at: [3.9, 2.05, -5.4], view: [3.9, 1.95, -3.4], color: 0xffe9b0 },
-    L6: { at: [5.2, 1.66, -5.4], view: [4.5, 1.75, -3.7], color: 0x5fd3ff },
+    L6: { at: [2.1, 1.05, -4.1], view: [1.3, 1.75, -2.4], color: 0x5fd3ff },
   },
   focus: {
     L1: [[0.2, 3.6, -2.6], [0.2, 0.8, -4.2]], L2: [[4.0, 3.6, 3.5], [5.6, 1.4, 3.5]], L3: [[2.0, 3.6, 3.6], [2.0, 1.1, 5.1]],
-    L4: [[1.9, 3.6, -2.9], [1.9, 0.8, -4.35]], L5: [[3.9, 3.6, -3.6], [3.9, 1.3, -5.3]], L6: [[4.9, 3.6, -3.9], [5.2, 1.3, -5.3]],
+    L4: [[4.6, 3.6, -3.3], [5.05, 1.0, -4.95]], L5: [[3.9, 3.6, -3.6], [3.9, 1.3, -5.3]], L6: [[2.0, 3.6, -2.7], [2.05, 0.7, -4.15]],
     start: [[0, 3.6, 1.2], [0, 0.7, -0.6]],
   },
   focusIntensity: 0.8,
   prologue: [
-    { scene: 'hall', text: '졸업한 타임고등학교. 3학년 4반 교실 앞에 다시 섰다.' },
-    { scene: 'study', text: '그때의 나는 반장이었고, 시키는 대로 공부하던 모범생이었다.' },
-    { scene: 'pressure', text: '내신, 생기부, 수능. 대학만 가면 된다는 말에 숨 막히던 교실.' },
-    { scene: 'door', text: '등 뒤에서 문이 잠겼다. 자물쇠 여섯 개를 풀고 이 교실을 나가자.' },
+    { scene: 'hall', text: "여긴 참 오랜만이네. 내가 졸업했던 타임고등학교 3학년 4반 교실." },
+    { scene: 'study', text: "그때의 나는 반장도 했고 공부도 하란대로 잘했던 모범생이었다." },
+    { scene: 'pressure', text: "어른들이 시키는 대로 내신 관리하고 생기부 챙기고 수능 공부했지. 근데 지금 생각해 보면 우리 학교, 참 유난스럽고 숨 막히는 곳이긴 했다." },
+    { scene: 'door', text: "그땐 적당히 명문대만 가면, 알아서 내 세상이 열릴 줄 알았는데 말이야." },
   ],
   epilogue: [
-    { scene: 'bell', text: '마지막 자물쇠가 풀리자, 종례를 알리는 종이 울렸다.' },
-    { scene: 'gate', text: '교문을 나서며 돌아보니, 그 시절의 나는 꽤 애썼다.' },
-    { scene: 'sky', text: '명문대가 세상을 열어 주진 않았다. 그래도 다음 문은, 내가 연다.' },
+    { scene: 'bell', text: "마지막 자물쇠가 풀리자, 종례를 알리는 종이 울렸다." },
+    { scene: 'gate', text: "시키는 대로만 하면 세상이 열릴 줄 알았던 그 시절의 나. 그래도 꽤 애썼다." },
+    { scene: 'sky', text: "교문 밖으로 이어진 길은, 밤새 꿈을 떠들던 대학가의 단골 술집으로 향했다." },
   ],
   scenes: makeScenes,
   exitCaption: '뒷문이 열렸다. 복도 끝에서 저녁 햇살이 들어온다.',
   finalGoal: '뒷문이 풀렸습니다. 교실 뒤쪽 출구로 나가세요.',
   build() { buildRoom(); },
   animate(t, dt) { if (clockStop) return; clockT += dt; if (Math.floor(clockT * 4) !== Math.floor((clockT - dt) * 4)) drawClock(); },
-  onSolved(L) { if (L.id === 'L5') clockStop = true; },
+  onSolved(L) { if (L.id === 'L5') clockStop = true; if (L.id === 'L4' && tvScreen) { tvScreen.mat.map = tvScreen.on; tvScreen.mat.needsUpdate = true; } },
 });
 })();

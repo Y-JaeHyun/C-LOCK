@@ -1,6 +1,6 @@
 /* DESK (3주차): 게임 기획자의 새벽 작업실. Theme data and room for the Back Stage engine.
    Room: x -5..5 (left wall = bookshelf + sideboard, right wall = whiteboard, safe, exit door),
-   z -4.5 (desk under the window, cork board) .. 4.5 (back wall: poster, mailbox, tablet), ceiling 3.8. */
+   z -4.5 (desk under the window, cork board) .. 4.5 (back wall: poster, manuscript case on a side table, tablet), ceiling 3.8. */
 (() => {
 'use strict';
 const api = BackStage.api;
@@ -22,7 +22,7 @@ const LOCKS = [
   { id: 'L3', no: 3, name: '원고 보관함', type: '한글 3글자', mech: 'text', len: 3, label: '한글 3글자', hash: 'k7flx4', related: 'email',
     hints: ['연관 단서 「편집자 이메일」은 코르크 보드의 「영어 단어 카드」와 짝입니다.',
       '이메일의 "000"은 이야기 전개에 꼭 필요한 한글 3글자입니다. 카드의 영어 단어를 하나씩 우리말 한 글자로 옮겨 차례로 이어 보세요.'] },
-  { id: 'L4', no: 4, name: '현관 우편함', type: '숫자 5자리', mech: 'dial', set: DIGITS, len: 5, hash: 'xo5lrp', related: 'prison',
+  { id: 'L4', no: 4, name: '원고 배송 가방', type: '숫자 5자리', mech: 'dial', set: DIGITS, len: 5, hash: 'xo5lrp', related: 'prison',
     hints: ['연관 단서 「지도 앱 \'감옥\'」은 코르크 보드의 「섬(시간, 감옥) = ?」 출력물과 짝입니다.',
       '"섬"은 영어 sum처럼 읽힙니다. \'시간\' 가게와 \'감옥\' 가게 화면에서 우편번호를 찾아 두 수를 더하세요.'] },
   { id: 'L5', no: 5, name: '계약서 금고', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '1kbn4dp', related: 'memo',
@@ -36,8 +36,8 @@ const LOCKS = [
 const CAPTIONS = {
   L1: ['노트북 화면이 켜졌다. 깜빡이는 커서 옆에 쓰다 만 기획서.', '서랍장 위 휴대폰이 부르르 떤다. 편집자에게서 온 카톡.'],
   L2: ['서랍장이 열렸다. 빨간 펜 자국투성이 수정본 더미.', '책장 옆 프린터가 혼자 돌아가더니 이메일 한 장을 뱉어 낸다.'],
-  L3: ['원고 보관함이 열렸다. 버려진 설정 노트가 수북하다.', '우편함 옆 태블릿에 지도 앱이 켜졌다. 낯선 가게 이름 하나.'],
-  L4: ['우편함이 열렸다. 반송된 원고 봉투 하나.', '화이트보드에 누군가 마커로 한 줄을 적어 내려간다.'],
+  L3: ['원고 보관함이 열렸다. 버려진 설정 노트가 수북하다.', '가방 옆 태블릿에 지도 앱이 켜졌다. 낯선 가게 이름 하나.'],
+  L4: ['배송 가방이 열렸다. 편집부에서 반송된 원고 봉투 하나.', '화이트보드에 누군가 마커로 한 줄을 적어 내려간다.'],
   L5: ['금고가 열렸다. 도장 찍힌 계약서 한 부.', '책장 위 벽에 반쯤 지워진 빨간 글자가 떠올랐다.'],
   L6: ['시제품 상자가 열리고, 라디오 노래가 멎었다.', '작업실 문 위 램프 여섯 개가 모두 초록으로 바뀌었다.'],
 };
@@ -450,14 +450,22 @@ function buildRight() {
 function buildBack() {
   /* theme poster */
   poster({ x: -1.5, z: 4.47, ry: Math.PI, y: 2.0, w: 1.25, h: 1.0 });
-  /* L4: wall mailbox; the tablet on the shelf beside it shows the map app */
-  { const g = grp(0.95, 0, 4.36, Math.PI);
-    mesh(bx(0.42, 0.52, 0.2), M(0x8a2a22, { metalness: 0.4, roughness: 0.45 }), 0, 1.3, 0, g);
-    mesh(bx(0.44, 0.06, 0.22), M(0x6a1e18, { metalness: 0.4, roughness: 0.45 }), 0, 1.58, 0, g);
-    mesh(bx(0.3, 0.025, 0.01), M(0x1a1a1a), 0, 1.45, 0.101, g);
-    const lb = plane(tex(256, 96, (c, w, h) => { c.fillStyle = '#efe6d2'; c.fillRect(0, 0, w, h); c.fillStyle = '#8a2a22'; c.font = `700 48px ${SANS}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('우 편', w / 2, h / 2 + 2); }), 0.18, 0.068, true); lb.position.set(0, 1.33, 0.101); g.add(lb);
-    locks3d.L4 = padlock(g, 0, 1.15, 0.13, 0.8);
-    makeInteract(g, 'lock', 'L4', '현관 우편함', 1.8); }
+  /* L4: the aluminium manuscript case on a side table (manuscripts went to the editor in it; a shipping tag hangs from the handle);
+     the tablet on the shelf beside it shows the map app */
+  { const g = grp(0.95, 0, 4.12, Math.PI), wd = M(0x3a2414, { roughness: 0.6 }), al = M(0xb8bcc2, { metalness: 0.75, roughness: 0.3 }), dk = M(0x2a2a2c, { metalness: 0.5, roughness: 0.4 });
+    mesh(bx(0.66, 0.04, 0.46), wd, 0, 0.62, 0, g);
+    [[-0.29, -0.19], [0.29, -0.19], [-0.29, 0.19], [0.29, 0.19]].forEach(([x, z]) => mesh(bx(0.04, 0.62, 0.04), wd, x, 0.31, z, g));
+    const cs = grp(0, 0.64, 0.0, 0, g);
+    mesh(bx(0.52, 0.13, 0.36), al, 0, 0.065, 0, cs);
+    mesh(bx(0.53, 0.012, 0.37), dk, 0, 0.068, 0, cs);
+    for (const sx of [-1, 1]) mesh(bx(0.05, 0.03, 0.012), M(0xd8d8d8, { metalness: 0.9, roughness: 0.2 }), sx * 0.17, 0.09, 0.182, cs);
+    mesh(new THREE.TorusGeometry(0.06, 0.012, 8, 16, Math.PI), dk, 0, 0.07, 0.2, cs).rotation.x = Math.PI / 2;
+    locks3d.L4 = padlock(cs, 0, 0.06, 0.2, 0.55);
+    /* shipping tag */
+    const tag = plane(tex(256, 140, (c, w, h) => { c.fillStyle = '#f4ecd2'; c.fillRect(0, 0, w, h); c.fillStyle = '#8a2a22'; c.font = `700 28px ${SANS}`; c.fillText('운송장', 18, 36); c.fillStyle = '#333'; c.font = `500 20px ${SANS}`; c.fillText('받는 곳: 편집부', 18, 72); c.fillText('우편번호 □□□□□', 18, 104); c.fillStyle = '#b02020'; c.font = `700 22px ${SANS}`; c.fillText('반송', 196, 36); }), 0.13, 0.072, true, { roughness: 0.9 });
+    tag.position.set(0.12, 0.66, 0.24); tag.rotation.set(-0.25, 0.3, 0.12); g.add(tag);
+    makeInteract(g, 'lock', 'L4', '원고 배송 가방', 1.15);
+    collide(0.95, 4.12, 0.7, 0.55); }
   { const g = grp(1.8, 0, 4.36, Math.PI);
     mesh(bx(0.56, 0.03, 0.22), M(0x3a2414, { roughness: 0.6 }), 0, 1.12, 0, g);
     for (const x of [-0.22, 0.22]) mesh(bx(0.02, 0.12, 0.16), M(0x1a1a1a, { metalness: 0.5 }), x, 1.06, -0.02, g);
@@ -465,7 +473,7 @@ function buildBack() {
     mesh(bx(0.36, 0.72, 0.016), M(0x1a1b1e, { metalness: 0.5, roughness: 0.3 }), 0, 0.36, 0, tb);
     const scr = plane(screenOff(128, 256), 0.32, 0.67); scr.position.set(0, 0.36, 0.0085); tb.add(scr);
     props.L4 = { kind: 'screen', mat: scr.material, on: imgTex('assets/map_prison.webp') }; }
-  /* wall sconce between the poster and the mailbox */
+  /* wall sconce between the poster and the manuscript case */
   { mesh(bx(0.1, 0.16, 0.05), M(0x2a2420, { metalness: 0.6, roughness: 0.4 }), -0.25, 2.35, 4.47);
     mesh(cy(0.07, 0.11, 0.16, 18, true), M(0xd8c39a, { side: THREE.DoubleSide, emissive: 0x7a5a2a, emissiveIntensity: 0.9 }), -0.25, 2.48, 4.38);
     glow(1, 0xffb060, 1.4, 1.4, -0.25, 2.45, 4.44, Math.PI, 0.3);
@@ -604,12 +612,8 @@ function makeScenes() {
 BackStage.run({
   id: 'w3', week: 3, title: 'DESK', titleHTML: 'DESK<em>_</em>', tag: '게임 기획자의 새벽 작업실', docTitle: 'Desk',
   poster: 'assets/poster.webp', posterAlt: '밤의 작업실. 스탠드 불빛 아래 커다란 나무 책상, 노트북, TIME ISLAND 노트와 일기장, 벽에 붙은 지도와 메모',
-  intro: ['커서 깜빡이는 것만 두 시간 째 보고 있다. 시간을 소재로 짠 게임 기획이 그렇게 별로였나.',
-    '내 딴에는 꽤 그럴싸했는데 트렌드 지났다고 전개가 억지스럽다는 혹평에 한 달 노력이 통째로 날아갔다.',
-    '내가 고집한 설정이 진짜 무리수였던 건지, 아니면 그냥 내가 감을 잃은 건지. 야심차게 짠 판인데 정작 내 아이디어는 다 까이고 결국 대중 입맛에 맞춰 뻔한 클리셰나 버무리고 앉아있다.',
-    '이러려고 이 일 시작한 게 아닌데. 참 기운 빠지네.'],
-  fonts: ['400 40px "Nanum Pen Script"', '400 40px "Special Elite"'],
-  fontSample: 'TIME ISLAND PROTO #7 DOG KITE CASTLE concept FM 89.1 TO DO 섬(시간, 감옥) = ? (우편번호를 확인하시오.) 캐릭터 관계도 마감!! 마감 D-3 왜? 또 수정 설정 다시 원고 보관함 우편 출판 계약서 공모전 결과 안내 아쉽게도 6차 수정본 편집자 미팅 잠 좀 자기 네 번의 포기를 하고, 주변의 말을 들으니 이젠 정답을 알 것 같다.',
+    fonts: ['400 40px "Nanum Pen Script"', '400 40px "Special Elite"'],
+  fontSample: '운송장 받는 곳 편집부 우편번호 반송 TIME ISLAND PROTO #7 DOG KITE CASTLE concept FM 89.1 TO DO 섬(시간, 감옥) = ? (우편번호를 확인하시오.) 캐릭터 관계도 마감!! 마감 D-3 왜? 또 수정 설정 다시 원고 보관함 우편 출판 계약서 공모전 결과 안내 아쉽게도 6차 수정본 편집자 미팅 잠 좀 자기 네 번의 포기를 하고, 주변의 말을 들으니 이젠 정답을 알 것 같다.',
   sky: 0x07080d, fog: [9, 22], exposure: 1.0,
   player: { x: 0.2, z: 0.5, yaw: 0.0, pitch: -0.24 },
   bounds: [-4.65, 4.65, -4.15, 4.15],
@@ -623,20 +627,21 @@ BackStage.run({
   },
   focus: {
     L1: [[-0.6, 3.6, -2.4], [-0.6, 0.85, -4.0]], L2: [[1.6, 3.6, -2.5], [2.0, 0.8, -3.95]], L3: [[-3.0, 3.6, -0.2], [-4.6, 0.9, -0.2]],
-    L4: [[1.4, 3.6, 2.6], [1.4, 1.3, 4.35]], L5: [[3.3, 3.6, -1.6], [4.8, 1.2, -1.6]], L6: [[-3.0, 3.6, -2.9], [-4.7, 1.6, -2.9]],
+    L4: [[1.2, 3.6, 2.6], [1.0, 0.7, 4.12]], L5: [[3.3, 3.6, -1.6], [4.8, 1.2, -1.6]], L6: [[-3.0, 3.6, -2.9], [-4.7, 1.6, -2.9]],
     start: [[0, 3.6, -1.6], [0, 0.8, -3.85]],
   },
   focusIntensity: 0.7,
   prologue: [
-    { scene: 'desk', text: '새벽 세 시 사십칠 분. 커서 깜빡이는 것만 두 시간 째 보고 있다.' },
-    { scene: 'review', text: '시간을 소재로 한 달 동안 짠 게임 기획. 돌아온 건 혹평 한 줄이었다.' },
-    { scene: 'cliche', text: '고집한 설정은 다 까이고, 남은 건 대중 입맛에 맞춘 뻔한 클리셰뿐.' },
-    { scene: 'locked', text: '기운 빠져 일어서는데, 작업실 문이 잠겨 있다. 자물쇠 여섯 개를 풀고 이 방을 나가자.' },
+    { scene: 'desk', text: "커서 깜빡이는 것만 두 시간 째 보고 있다. 시간을 소재로 짠 게임 기획이 그렇게 별로였나." },
+    { scene: 'review', text: "내 딴에는 꽤 그럴싸했는데 트렌드 지났다고 전개가 억지스럽다는 혹평에 한 달 노력이 통째로 날아갔다." },
+    { scene: 'cliche', text: "내가 고집한 설정이 진짜 무리수였던 건지, 아니면 그냥 내가 감을 잃은 건지." },
+    { scene: 'cliche', text: "야심차게 짠 판인데 정작 내 아이디어는 다 까이고 결국 대중 입맛에 맞춰 뻔한 클리셰나 버무리고 앉아있다." },
+    { scene: 'locked', text: "이러려고 이 일 시작한 게 아닌데. 참 기운 빠지네." },
   ],
   epilogue: [
-    { scene: 'dawn', text: '마지막 자물쇠가 풀리자, 창밖이 밝아 오기 시작했다.' },
-    { scene: 'write', text: '구겨 둔 설정 노트를 다시 펼쳤다. 내가 쓰고 싶던 이야기는 아직 여기 있다.' },
-    { scene: 'walk', text: '혹평은 한 번의 판일 뿐. 다음 판은, 내 방식대로 짠다.' },
+    { scene: 'dawn', text: "마지막 자물쇠가 풀리자, 창밖이 밝아 오기 시작했다." },
+    { scene: 'write', text: "구겨 둔 설정 노트를 다시 펼쳤다. 내가 쓰고 싶던 이야기는 아직 여기 있다." },
+    { scene: 'walk', text: "기획은 엎어졌지만 펜은 놓지 않았다. 그리고 몇 달 뒤, 붙들고 있던 원고가 마침내 세상에 나갔다." },
   ],
   scenes: makeScenes,
   exitCaption: '작업실 문이 열렸다. 복도 끝 창으로 새벽빛이 스민다.',

@@ -13,7 +13,7 @@ wN/assets/      poster.webp (the theme base image), clue originals (webp), sound
 (custom props, tickers, animate hook) or report it.
 
 ## Flow the engine runs
-Intro screen (poster + `intro` paragraphs) → pixel-art prologue (`prologue` lines, `scenes`) → room. Every room clue is
+Intro screen (poster, title, tag, optional `introNote`) → pixel-art prologue (`prologue` lines, `scenes`: the theme story) → room. Every room clue is
 visible from the start. Locks can be tried in any order. Lock n's related clue stays asleep until lock n-1 opens; opening a
 lock plays a cutscene: a spark flies to `cut[next].at`, the camera frames it from `cut[next].view`, and `props[next]` wakes.
 After the last lock the spark flies to the exit door. Door → walk out → fireworks → `epilogue` → time + grade.
@@ -25,7 +25,8 @@ After the last lock the spark flies to the exit door. Door → walk out → fire
 | `title`, `titleHTML`, `tag`, `docTitle`, `brand` | Names. `titleHTML` may use `<em>` for the second colour line. |
 | `poster`, `posterAlt` | `'assets/poster.webp'`. |
 | `posterClue` | Optional. `true` (or a note string) when the theme image is part of the puzzles: the poster's (i) turns clue-gold, its sheet shows the note and it can be pinned (key `'poster'`). |
-| `intro` | Array of paragraphs for the intro screen (use the theme story text the user gave). |
+| `introNote` | Optional one-line note on the intro screen. The theme story itself is not shown there: it is the `prologue` captions (the user's theme story text, split over the scenes). |
+| `prologue`, `epilogue` | Pixel-art story lines. Prologue = the theme story as given; epilogue = the room's ending, written to lead into the next week's room (see docs/BACKSTAGE.md, 이야기 흐름). |
 | `fonts`, `fontSample` | Extra fonts to preload before canvas textures draw (e.g. `'700 32px Gaegu'`), and the text they must cover. |
 | `sky`, `fog`, `exposure`, `focusIntensity` | Background/fog colour, `[near, far]`, tone-mapping exposure, focus spot multiplier. |
 | `player` | `{ x, z, yaw, pitch }` start. yaw 0 looks toward -z. |

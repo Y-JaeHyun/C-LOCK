@@ -184,12 +184,16 @@ function rectBulbs(cx, cy0, w, h, z, step = 0.26) {
 /* ------------------------------------------------------------------ interactables & markers */
 const interactables = [];
 const ICON = {};
-function iconTex(kind) {
+function iconTex(kind, num) {
   const col = { clue: '#e8b64c', seen: '#9b8558', lock: '#ff5a4a', ok: '#5fd38d', door: '#5fd38d', doorLocked: '#ff5a4a', poster: '#5fb0ea', posterClue: '#e8b64c', sound: '#5fb0ea', soundSeen: '#55728a', link: '#e8b64c' }[kind];
   return tex(128, 128, g => {
     g.beginPath(); g.arc(64, 64, 50, 0, TAU); g.fillStyle = 'rgba(20,10,8,.8)'; g.fill(); g.lineWidth = 8; g.strokeStyle = col; g.stroke();
     g.fillStyle = col; g.strokeStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 60px "IBM Plex Mono", monospace';
-    if (kind === 'lock' || kind === 'doorLocked') { g.fillRect(42, 60, 44, 32); g.lineWidth = 8; g.beginPath(); g.arc(64, 58, 14, Math.PI, 0); g.stroke(); }
+    if (kind === 'lock' && num) {   /* numbered lock marker: shackle + body with the lock number */
+      g.lineWidth = 7; g.beginPath(); g.arc(64, 50, 13, Math.PI, 0); g.stroke(); g.fillRect(38, 50, 52, 40);
+      g.fillStyle = 'rgba(20,10,8,.95)'; g.font = '700 38px "IBM Plex Mono", monospace'; g.fillText(String(num), 64, 72);
+    }
+    else if (kind === 'lock' || kind === 'doorLocked') { g.fillRect(42, 60, 44, 32); g.lineWidth = 8; g.beginPath(); g.arc(64, 58, 14, Math.PI, 0); g.stroke(); }
     else if (kind === 'ok' || kind === 'door') { g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.moveTo(42, 66); g.lineTo(58, 82); g.lineTo(88, 48); g.stroke(); }
     else if (kind === 'poster' || kind === 'posterClue') g.fillText('i', 64, 68);
     else if (kind === 'sound' || kind === 'soundSeen') {
@@ -202,7 +206,7 @@ function iconTex(kind) {
 const hasSound = c => !!(c && c.media && c.media.some(m => m.type === 'audio' || m.type === 'youtube'));
 function makeInteract(g, kind, id, label, markerH) {
   g.userData.interact = { kind, id, label };
-  let iconKind = kind === 'lock' ? 'lock' : kind === 'door' ? 'doorLocked' : kind === 'poster' ? (T.posterClue ? 'posterClue' : 'poster') : 'clue';
+  let iconKind = kind === 'lock' ? lockIcon(id) : kind === 'door' ? 'doorLocked' : kind === 'poster' ? (T.posterClue ? 'posterClue' : 'poster') : 'clue';
   if (kind === 'clue' && hasSound(CLUES[id])) iconKind = 'sound';
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ICON[iconKind], transparent: true, toneMapped: false, depthWrite: false }));
   sp.scale.set(0.26, 0.26, 0.26); sp.position.set(0, markerH, 0); sp.layers.set(1); sp.raycast = () => {};
@@ -210,6 +214,11 @@ function makeInteract(g, kind, id, label, markerH) {
   const entry = { g, kind, id, label, sprite: sp, baseY: markerH, phase: Math.random() * TAU };
   interactables.push(entry); g.userData.entry = entry;
   return entry;
+}
+/* lock markers show the lock's number (1..6) */
+function lockIcon(id) {
+  const L = (T.locks || []).find(l => l.id === id); if (!L || !L.no) return 'lock';
+  const k = 'lock' + L.no; if (!ICON[k]) ICON[k] = iconTex('lock', L.no); return k;
 }
 function setIcon(entry, kind) { entry.sprite.material.map = ICON[kind]; entry.sprite.material.needsUpdate = true; }
 const isPending = e => e.kind === 'door' ? state.stage >= NL && !state.finished : e.kind === 'lock' && !state.solved[e.id] && isReady(e.id);
@@ -221,6 +230,15 @@ function padlock(parent, x, y, z, s = 1) {
   const shackle = mesh(new THREE.TorusGeometry(0.065, 0.016, 8, 18, Math.PI), M(0xd8d8d8, { metalness: 0.9, roughness: 0.25 }), 0, 0.085, 0, g);
   mesh(cy(0.016, 0.016, 0.02, 10), M(0x1a1a1a), 0, -0.02, 0.036, g).rotation.x = Math.PI / 2;
   return { g, body, shackle };
+}
+/* a small engraved number on the front of each padlock body, so the room matches the lock list */
+function numberPadlocks() {
+  LOCKS.forEach(L => {
+    const p = locks3d[L.id]; if (!p || !p.body || !L.no) return;
+    const t = tex(64, 64, (g, w, h) => { g.fillStyle = '#2a1a08'; g.beginPath(); g.arc(w / 2, h / 2, 28, 0, TAU); g.fill(); g.fillStyle = '#f4d58a'; g.font = '700 40px "IBM Plex Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(L.no), w / 2, h / 2 + 2); });
+    const m = new THREE.Mesh(new THREE.CircleGeometry(0.045, 24), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }));
+    m.position.set(0.055, 0.025, 0.0365); p.body.add(m);
+  });
 }
 function keypadTex(alpha) {
   return tex(256, 320, (g, w, h) => {
@@ -1412,7 +1430,8 @@ function run(theme) {
   $('#introEyebrow').textContent = `BACK STAGE · ${T.week}주차 테마`;
   $('#introTitle').innerHTML = T.titleHTML || esc(T.title);
   $('#introTag').textContent = T.tag;
-  $('#introText').innerHTML = (T.intro || []).map(p => `<p>${esc(p)}</p>`).join('');
+  /* the story is told by the pixel-art prologue; the intro screen keeps only an optional note */
+  $('#introText').innerHTML = (T.introNote ? [T.introNote] : []).map(p => `<p>${esc(p)}</p>`).join('');
   $('#introLocks').textContent = NL;
   { const r = loadRecord(), el = $('#bestRec'); if (r && el) { el.hidden = false; el.textContent = `내 최고 기록 ${fmt(r.time)} · 등급 ${r.grade}`; } }
   updateHUD();
@@ -1431,6 +1450,7 @@ function run(theme) {
     if (FOCUS.start) { focus.position.copy(FOCUS.start[0]); focus.target.position.copy(FOCUS.start[1]); }
     scene.add(focus, focus.target);
     T.build(api);
+    numberPadlocks();
     if (!door) console.warn('theme did not call api.exitDoor()');
     SCENES = T.scenes ? T.scenes(api) : {};
     buildSparks(); buildOrb();
