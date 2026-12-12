@@ -380,8 +380,12 @@ function wireMedia(root, items, list = players) {
     const m = items[+el.dataset.media]; const cover = el.querySelector('.yt-cover');
     cover.addEventListener('click', () => {
       const f = document.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(m.id)}?autoplay=1&rel=0&playsinline=1${m.start ? '&start=' + m.start : ''}`;
-      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = m.title || '영상';
+      /* YouTube refuses to play (error 153, "동영상 플레이어 구성 오류") when the embed request carries no Referer,
+         which happens inside sandboxed hosts that set no-referrer. Send the origin explicitly. */
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      const origin = /^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : '';
+      f.src = `https://www.youtube.com/embed/${encodeURIComponent(m.id)}?autoplay=1&rel=0&playsinline=1${m.start ? '&start=' + m.start : ''}${origin}`;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; web-share'; f.allowFullscreen = true; f.title = m.title || '영상';
       cover.replaceWith(f);
     });
     list.push({ stop: () => { el.querySelectorAll('iframe').forEach(f => f.remove()); } });
@@ -632,7 +636,8 @@ function buildForm(root, L, solved) {
 /* custom: the theme builds the device. L.build(root, L, solved, ctx) returns { value(), key(e)?, typing?, before?() }.
    before() runs on every "열어 보기"/Enter; returning false means the device handled it (e.g. a step of a multi-step device). */
 function buildCustom(root, L, solved) {
-  const ui = L.build(root, L, solved, { textField, norm, esc, sfx, toast, submit: () => submitLock(L), feedback: (msg, ok) => { const fb = $('#fb'); if (fb) { fb.className = 'feedback ' + (ok ? 'ok' : 'bad'); fb.textContent = msg; } } });
+  const dial = (el, set, len) => { const keep = lockUI; buildDial(el, { set, len }, false); const d = lockUI; lockUI = keep; return d; };   /* a dial inside a custom device: returns { value, key } */
+  const ui = L.build(root, L, solved, { textField, dial, norm, esc, sfx, toast, submit: () => submitLock(L), feedback: (msg, ok) => { const fb = $('#fb'); if (fb) { fb.className = 'feedback ' + (ok ? 'ok' : 'bad'); fb.textContent = msg; } } });
   if (!solved && ui) lockUI = Object.assign({ key: () => false }, ui);
 }
 function submitLock(L) {

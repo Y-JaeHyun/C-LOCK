@@ -37,25 +37,29 @@
 .pin .ov-bar button { padding: 5px 8px; font-size: 12px; }
 .pin .ov-help { display: none; }
 
-/* 구글폼 같은 반복 장치 (L6 custom lock) */
-.gform { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 520px; margin: 0 auto; background: #ece8f8; border-radius: 12px; padding: 12px; max-height: 46vh; overflow-y: auto; }
-.gform .gq { background: #fff; color: #202124; border: 1px solid #dadce0; border-radius: 8px; padding: 14px 16px; font-family: 'IBM Plex Sans KR', sans-serif; }
-.gform .gq.cur { border-left: 6px solid #673ab7; }
-.gform .gq.err { border-color: #d93025; }
-.gform .gq .tfield { width: 100%; align-items: stretch; }
-.gform .gq label { color: #202124 !important; font-size: 15px; font-weight: 500; }
-.gform .gq label::after { content: ' *'; color: #d93025; }
-.gform .gq .tinput { background: transparent !important; color: #202124 !important; border: 0 !important; border-bottom: 1px solid #c8c8c8 !important; border-radius: 0 !important; text-align: left !important; font-size: 15px !important; }
-.gform .gq .tinput:focus { border-bottom: 2px solid #673ab7 !important; outline: none; }
-.gform .gq .done { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; color: #5f6368; border-bottom: 1px solid #e0e0e0; padding: 6px 0 4px; margin-top: 8px; }
-.gform .gq .done b { color: #202124; font-weight: 500; }
-.gform .gq .done i { color: #1e8e3e; font-style: normal; }
-.gform .gq .gerr { display: flex; gap: 6px; align-items: center; color: #d93025; font-size: 13px; margin-top: 8px; }
-.gform .gq .gerr::before { content: '!'; display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid #d93025; border-radius: 50%; font-weight: 700; font-size: 11px; }
-.gform .gdesc { background: #fff; color: #202124; border: 1px solid #dadce0; border-radius: 8px; padding: 14px 16px; font-size: 15px; font-weight: 600; font-family: 'IBM Plex Sans KR', sans-serif; }
-.gform .ghead { background: #fff; border-top: 10px solid #673ab7; border-radius: 8px; padding: 12px 16px; color: #202124; font-family: 'IBM Plex Sans KR', sans-serif; }
-.gform .ghead b { font-size: 18px; } .gform .ghead small { display: block; color: #5f6368; margin-top: 4px; font-size: 12.5px; }
-@media (max-width: 420px) { .gform { padding: 8px; max-height: 42vh; } .gform .gq { padding: 12px; } }
+/* 시간 적립 단말기 (L6 custom lock): a bank passbook that records every failed try */
+.tdep { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 520px; margin: 0 auto; }
+.td-head { display: flex; flex-direction: column; gap: 2px; text-align: center; padding: 12px; border-radius: 10px; background: linear-gradient(180deg, #1a2a20, #0d1a14); border: 1px solid #3a5a44; }
+.td-head b { font: 700 22px 'Cinzel', serif; color: #e2b35a; letter-spacing: .08em; }
+.td-head span { font-size: 13px; color: #cfe8d6; } .td-head small { font-size: 12px; color: #8fb39a; }
+.td-book { background: #f4ecd8; color: #2a2010; border-radius: 8px; padding: 6px 10px; box-shadow: inset 0 0 0 1px #d8c8a0; font-family: 'IBM Plex Mono', monospace; }
+.td-rows { max-height: 26vh; overflow-y: auto; }
+.td-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; padding: 5px 2px; border-bottom: 1px dashed #cbb88a; font-size: 13.5px; }
+.td-row span:nth-child(2) { font-family: 'IBM Plex Sans KR', sans-serif; overflow-wrap: anywhere; }
+.td-th { font-size: 11.5px; color: #7a6440; border-bottom: 1.5px solid #a88a50; }
+.td-row .st { color: #b03a26; font-size: 12px; white-space: nowrap; } .td-row .go { color: #1e7a4a; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.td-row.fresh { animation: tdIn .45s ease-out; }
+@keyframes tdIn { from { background: #ffe9a8; transform: translateY(-4px); opacity: 0; } to { background: transparent; transform: none; opacity: 1; } }
+.td-act { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.td-btn { display: inline-flex; align-items: center; gap: 10px; font: 600 16px 'IBM Plex Sans KR', sans-serif; color: #1a1206; background: linear-gradient(180deg, #ffd98a, #e2b35a); border: 0; border-radius: 999px; padding: 11px 22px; cursor: pointer; box-shadow: 0 4px 0 #9a7024; }
+.td-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #9a7024; }
+.td-btn em { font-style: normal; font-family: 'IBM Plex Mono', monospace; font-size: 13px; opacity: .75; }
+.td-clock { display: inline-block; font-size: 20px; } .td-clock.spin { animation: tdSpin .6s ease-in-out; }
+@keyframes tdSpin { to { transform: rotate(-360deg); } }
+.td-note { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+.td-final { margin: 4px 0 0; text-align: center; font-size: 15px; line-height: 1.6; color: var(--cream); } .td-final b { font: 700 20px 'Cinzel', serif; color: #ffd27a; }
+.td-done { text-align: center; color: #cfe8d6; font-size: 14px; }
+@media (max-width: 420px) { .td-rows { max-height: 22vh; } .td-row { font-size: 12.5px; } }
 </style>
 <body>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>

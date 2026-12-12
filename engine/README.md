@@ -52,8 +52,8 @@ After the last lock the spark flies to the exit door. Door → walk out → fire
 - `mech: 'form'` with `fields: [{ label, long? }]`; answer is the stripped fields joined by `|`.
 - `mech: 'custom'` with `build(root, L, solved, ctx)`: the theme draws its own device. Return `{ value(), key?(e), typing?, before?() }`;
   `before()` runs on every 열어 보기/Enter and returning `false` stops there (use it for steps of a multi-step device).
-  `ctx` = `{ textField(root, label, len, long, solved), norm, esc, sfx, toast, submit(), feedback(msg, ok) }`. `kbhint` on the lock replaces the key hint line.
-  Example: w8 L6 (a Google-Form-like chain of fields).
+  `ctx` = `{ textField(root, label, len, long, solved), dial(el, set, len) → { value, key }, norm, esc, sfx, toast, submit(), feedback(msg, ok) }`. `kbhint` on the lock replaces the key hint line.
+  Example: w8 L6 (a time-deposit terminal: press 도전 ten times, then a lowercase dial).
 - `hash` = `BackStage.hash(answer)` (salted FNV, base36), or an array of hashes to accept several spellings. Never put
   plain answers in the theme. Compute with node:
   `node -e "function h(s){let x=0x811c9dc5;for(const c of ('bs5:'+s)){x^=c.charCodeAt(0);x=Math.imul(x,0x01000193)>>>0;}return x.toString(36)} console.log(h('YOUTH'))"`

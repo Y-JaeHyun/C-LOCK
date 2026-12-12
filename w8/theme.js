@@ -92,42 +92,48 @@ function overlayWidget(el) {
   return () => ro.disconnect();
 }
 
-/* ---------------------------------------------------------------- the loop device (L6): a Google-Form-like chain
-   Each 자물쇠 field tells you its own answer when you get it wrong; after ten tries the form asks the real question. */
+/* ---------------------------------------------------------------- the loop device (L6): time-deposit terminal
+   The vault does not throw failed attempts away: every "도전" is printed into a passbook as a deposit (the original form's ten
+   lines, 도전1회차실패 … 10번째도전), and the clock rewinds for another try. After the tenth try the terminal asks for the words
+   that end the loop: "I'll break the ____", four lowercase letters on a dial. */
 const LOOP_STEPS = ['도전1회차실패', '또2회차실패', '다시3회차실패', '그리고4회차실패', '역시5회차실패', '한번더6회차실패', '성공인줄알았으나7회차실패', '게다가8회차실패', '심지어9회차실패', '10번째도전'];
 let loopAt = 0;
 function loopDevice(root, L, solved, ctx) {
-  root.className = 'gform';
-  if (solved) { root.innerHTML = '<div class="ghead"><b>CORE TIME VAULT</b><small>응답이 기록되었습니다. 금고 문이 열렸습니다.</small></div>'; return null; }
-  let inp = null, card = null;
-  function render(err) {
-    root.innerHTML = '<div class="ghead"><b>CORE TIME VAULT · 출입 확인</b><small><span style="color:#d93025">*</span> 표시는 필수 질문임</small></div>';
-    for (let i = 0; i < loopAt; i++) {
-      const d = document.createElement('div'); d.className = 'gq';
-      d.innerHTML = `<div style="font-size:15px;font-weight:500">자물쇠 <span style="color:#d93025">*</span></div><div class="done"><b>${ctx.esc(LOOP_STEPS[i])}</b><i>✓</i></div>`;
-      root.appendChild(d);
+  root.className = 'tdep';
+  const head = '<div class="td-head"><b>TIME DEPOSIT</b><span>CORE TIME VAULT · 시간 적립 단말기</span><small>실패한 시간도 버려지지 않습니다. 모두 이 통장에 적립됩니다.</small></div>';
+  if (solved) { root.innerHTML = head + '<div class="td-done">루프가 끊어졌습니다. 적립된 시간 10회분을 모두 찾아갑니다.</div>'; return null; }
+  root.innerHTML = head + '<div class="td-book"><div class="td-row td-th"><span>회차</span><span>기록</span><span>적립</span></div><div class="td-rows"></div></div><div class="td-act"></div>';
+  const rows = root.querySelector('.td-rows'), act = root.querySelector('.td-act');
+  let dial = null;
+  const row = (i, fresh) => {
+    const d = document.createElement('div'); d.className = 'td-row' + (fresh ? ' fresh' : '');
+    const last = i === LOOP_STEPS.length - 1;
+    d.innerHTML = `<span>${String(i + 1).padStart(2, '0')}</span><span>${ctx.esc(LOOP_STEPS[i])}</span><span class="${last ? 'go' : 'st'}">${last ? '도전 중' : '실패 · 적립'}</span>`;
+    rows.appendChild(d); rows.scrollTop = rows.scrollHeight;
+  };
+  for (let i = 0; i < loopAt; i++) row(i, false);
+  function renderAct() {
+    if (loopAt < LOOP_STEPS.length) {
+      act.innerHTML = `<button type="button" class="td-btn"><span class="td-clock">⟲</span>${loopAt ? '다시 도전하기' : '도전하기'} <em>${loopAt} / ${LOOP_STEPS.length}</em></button><p class="td-note">${loopAt ? '시간이 되감겼습니다. 같은 순간으로 돌아왔습니다.' : '버튼을 누르면 도전이 기록됩니다.'}</p>`;
+      act.querySelector('.td-btn').addEventListener('click', press);
+    } else {
+      act.innerHTML = `<p class="td-final">수 없이 많은 도전 끝에,<br><b>I'll break the</b></p><div class="td-dial"></div>`;
+      dial = ctx.dial(act.querySelector('.td-dial'), api.az, 4);
+      setTimeout(() => act.scrollIntoView({ block: 'end', behavior: 'smooth' }), 60);
     }
-    if (loopAt >= LOOP_STEPS.length) { const ds = document.createElement('div'); ds.className = 'gdesc'; ds.textContent = "수 없이 많은 도전 끝에, I'll break the 0000"; root.appendChild(ds); }
-    card = document.createElement('div'); card.className = 'gq cur' + (err ? ' err' : ''); root.appendChild(card);
-    inp = ctx.textField(card, '자물쇠', 0, false, false);
-    inp.setAttribute('lang', 'en'); inp.placeholder = '내 답변';
-    if (err) { const e = document.createElement('div'); e.className = 'gerr'; e.textContent = err; card.appendChild(e); }
-    setTimeout(() => { inp.focus({ preventScroll: true }); card.scrollIntoView({ block: 'nearest' }); }, 40);
   }
-  render();
+  function press() {
+    if (loopAt >= LOOP_STEPS.length) return;
+    row(loopAt, true); loopAt++; ctx.sfx.tick();
+    const c = act.querySelector('.td-clock'); if (c) { c.classList.remove('spin'); void c.offsetWidth; c.classList.add('spin'); }
+    ctx.feedback(loopAt < LOOP_STEPS.length ? `${loopAt}회차 도전 실패. 그 시간도 적립되었습니다.` : '열 번째 도전. 이번에는 끝낼 수 있을까요?', loopAt >= LOOP_STEPS.length);
+    if (loopAt < LOOP_STEPS.length) renderAct(); else setTimeout(renderAct, 250);
+  }
+  renderAct();
   return {
-    typing: true,
-    value: () => ctx.norm(inp.value),
-    before() {
-      if (loopAt >= LOOP_STEPS.length) return true;   /* the last field goes through the normal hash check */
-      const v = ctx.norm(inp.value);
-      if (!v) { ctx.feedback('칸을 채워 주세요.', false); return false; }
-      if (v === LOOP_STEPS[loopAt]) {
-        loopAt++; ctx.sfx.tick(); render();
-        ctx.feedback(loopAt < LOOP_STEPS.length ? '다음 칸이 열렸습니다.' : '마지막 칸이 나타났습니다.', true);
-      } else { ctx.sfx.bad(); render(LOOP_STEPS[loopAt]); ctx.feedback('오답입니다.', false); }
-      return false;
-    },
+    value: () => dial ? dial.value() : '',
+    key: e => dial ? dial.key(e) : false,
+    before() { if (loopAt < LOOP_STEPS.length) { press(); return false; } return true; },
   };
 }
 
@@ -144,9 +150,9 @@ const LOCKS = [
     hints: ['연관 단서 없이 풀립니다. 창구 위 「계좌 ID 장부」를 보세요.', '[ID: a, b] = a × b × (a + b)입니다. [9, 6]과 [8, 5]를 각각 계산해 더하세요.'] },
   { id: 'L5', no: 5, name: '시계지기 동상 받침대', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: '1sr8yra', related: 'write',
     hints: ['연관 단서 「WRITE」는 왼쪽 책상의 「스케치북의 시」와 짝입니다.', '시처럼 "그리고, 지우고"를 번갈아 하세요. WRITE에 T를 그리고(더하고), W를 지우고(빼고), A를 그리고, I를 지우고, C를 그리고, T를 지웁니다. 남은 다섯 글자를 시 속 \'자국\'이라는 뜻의 영어 단어로 배열하세요.'] },
-  { id: 'L6', no: 6, name: '금고 출입 단말기', type: '기타 장치', mech: 'custom', build: loopDevice, hash: '1eqi0dv', related: 'loop',
-    kbhint: '칸마다 입력하고 Enter(또는 열어 보기)를 누르세요. 틀리면 그 칸이 답을 알려 줍니다. 마지막 칸은 대소문자를 구분합니다.',
-    hints: ['연관 단서 영상과 단말기의 마지막 문장이 짝입니다. 앞의 칸들은 틀릴 때마다 답을 알려 주니, 끝까지 도전하세요.', '영상에서 닥터 스트레인지가 도르마무에게 하는 마지막 말 "… and I\'ll break the ____." 네 글자를 소문자로 입력하세요.'] },
+  { id: 'L6', no: 6, name: '시간 적립 단말기', type: '기타 장치', mech: 'custom', build: loopDevice, hash: '1eqi0dv', related: 'loop',
+    kbhint: '도전하기(또는 Enter)를 눌러 도전을 기록하세요. 마지막 단계에서는 소문자 다이얼을 돌려 열어 보기를 누릅니다.',
+    hints: ['연관 단서 영상과 단말기가 짝입니다. 단말기는 실패할 때마다 시간을 되감아 같은 순간으로 돌려보냅니다. 끝까지 도전해 보세요.', '열 번째 도전 뒤에 나오는 문장은 영상 속 닥터 스트레인지의 대사입니다. 도르마무를 시간의 고리에 가둔 그가 마지막에 "… and I\'ll break the ____."라고 말합니다. 네 글자를 넣으세요.'] },
 ];
 
 const CAPTIONS = {
@@ -155,7 +161,7 @@ const CAPTIONS = {
   L3: ['캐비닛이 열렸다. 엎어진 기획의 버전 기록이 차곡차곡 쌓여 있다.', 'ATM 화면에 불이 들어왔다.'],
   L4: ['ATM이 잔액을 보여 준다. 낭비라 여겼던 시간이 고스란히 쌓여 있다.', '출구 옆 벽에 액자 하나가 떠올랐다.'],
   L5: ['받침대가 열리자 시계지기가 든 시계가 한 번 더 크게 빛났다.', '금고 옆 화면이 켜지며 영상이 재생된다.'],
-  L6: ['수없이 실패한 끝에, 고리를 끊었다. 금고 문이 천천히 돌아간다.', '출입문 위 램프가 하나씩 초록으로 바뀐다.'],
+  L6: ['열 번의 실패를 모두 적립한 끝에, 고리를 끊었다. 금고 문이 천천히 돌아간다.', '출입문 위 램프가 하나씩 초록으로 바뀐다.'],
 };
 
 const CLUES = {
@@ -354,17 +360,18 @@ function buildFront() {
     makeInteract(g, 'lock', 'L5', '시계지기 동상 받침대', 1.0);
     collide(-3.15, Z + 1.15, 1.2, 1.0); }
 
-  /* vault terminal on a brass pedestal (right of the vault) — L6 */
+  /* time-deposit terminal on a brass pedestal (right of the vault) — L6 */
   { const g = grp(2.95, 0, Z + 1.1, -0.35);
     mesh(cy(0.16, 0.22, 1.0, 20), brass(), 0, 0.5, 0, g);
     const head = grp(0, 1.08, 0, 0, g); head.rotation.x = -0.45;
     mesh(bx(0.6, 0.42, 0.08), M(0x1a1612, { metalness: 0.4, roughness: 0.4 }), 0, 0, 0, head);
-    const scr = plane(tex(512, 360, (c, w, h) => { c.fillStyle = '#ece8f8'; c.fillRect(0, 0, w, h); c.fillStyle = '#673ab7'; c.fillRect(30, 30, w - 60, 16); c.fillStyle = '#fff';
-      for (let i = 0; i < 4; i++) { c.fillRect(30, 60 + i * 72, w - 60, 60); c.fillStyle = '#202124'; c.font = '500 22px "IBM Plex Sans KR", sans-serif'; c.textBaseline = 'top'; c.fillText('자물쇠 *', 46, 70 + i * 72); c.fillStyle = '#c8c8c8'; c.fillRect(46, 104 + i * 72, 220, 2); c.fillStyle = '#fff'; } }), 0.54, 0.36, true, { emissive: 0x2a2440, emissiveIntensity: 0.5, roughness: 0.4 });
+    const scr = plane(tex(512, 360, (c, w, h) => { c.fillStyle = '#0d1a14'; c.fillRect(0, 0, w, h); c.fillStyle = '#e2b35a'; c.font = '700 40px Cinzel, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('TIME DEPOSIT', w / 2, 46);
+      c.strokeStyle = 'rgba(226,179,90,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(30, 80); c.lineTo(w - 30, 80); c.stroke();
+      c.font = '600 22px "IBM Plex Mono", monospace'; c.textAlign = 'left'; for (let i = 0; i < 5; i++) { c.fillStyle = i < 4 ? 'rgba(180,220,190,.75)' : '#ffd27a'; c.fillText(`${String(i + 1).padStart(2, '0')}  ··········  ${i < 4 ? '+ 적립' : '도전 ⟲'}`, 40, 115 + i * 44); } }), 0.54, 0.36, true, { emissive: 0x1a2a20, emissiveIntensity: 0.6, roughness: 0.4 });
     scr.position.set(0, 0, 0.042); head.add(scr);
     locks3d.L6 = { keypad: scr };
-    const lab = plane(goldSign('ACCESS', 512, 110, 64), 0.34, 0.075, true, { emissive: 0x1a0c04 }); lab.position.set(0, 0.8, 0.17); g.add(lab);
-    makeInteract(g, 'lock', 'L6', '금고 출입 단말기', 1.55);
+    const lab = plane(goldSign('DEPOSIT', 512, 110, 64), 0.34, 0.075, true, { emissive: 0x1a0c04 }); lab.position.set(0, 0.8, 0.17); g.add(lab);
+    makeInteract(g, 'lock', 'L6', '시간 적립 단말기', 1.55);
     collide(2.95, Z + 1.1, 0.6, 0.6); }
   /* L6 related: a wall screen right of the arch, wakes after L5 */
   { const g = grp(4.35, 2.15, Z + 0.05, 0);
