@@ -80,15 +80,15 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; }
   <div class="games">
     <a class="game bs" href="backstage.html" aria-label="BACK STAGE 방탈출 시리즈로 이동">
       <div class="art" aria-hidden="true">
-        <img class="new" src="w8/assets/poster.webp" alt="">
+        <img class="new" src="w9/assets/poster.webp" alt="">
         <img src="w1/assets/poster.webp" alt=""><img src="w2/assets/poster.webp" alt=""><img src="w3/assets/poster.webp" alt="">
-        <img src="w4/assets/poster.jpg" alt=""><img src="w5/assets/poster.webp" alt=""><img src="w6/assets/poster.webp" alt="" style="object-position:center 22%"><img class="wide" src="w7/assets/poster.webp" alt="">
+        <img src="w4/assets/poster.jpg" alt=""><img src="w5/assets/poster.webp" alt=""><img src="w6/assets/poster.webp" alt="" style="object-position:center 22%"><img src="w7/assets/poster.webp" alt=""><img src="w8/assets/poster.webp" alt="">
       </div>
       <div class="in">
         <h2>BACK STAGE</h2>
-        <p>지나온 시간 속으로 들어가는 여덟 개의 방. 흩어진 단서를 모아 자물쇠 여섯 개를 열고 탈출하세요.</p>
-        <div class="meta"><span>1인칭 방탈출</span><span>8개 테마</span><span>테마당 60분</span></div>
-        <div class="cta"><span class="rec" id="bsRec">탈출 0 / 8</span><b>테마 고르기 →</b></div>
+        <p>지나온 시간 속으로 들어가는 아홉 개의 방. 흩어진 단서를 모아 자물쇠 여섯 개를 열고 탈출하세요.</p>
+        <div class="meta"><span>1인칭 방탈출</span><span>9개 테마</span><span>테마당 60분</span></div>
+        <div class="cta"><span class="rec" id="bsRec">탈출 0 / 9</span><b>테마 고르기 →</b></div>
       </div>
     </a>
 
@@ -110,8 +110,8 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; }
 (() => {
   'use strict';
   let n = 0;
-  for (let w = 1; w <= 8; w++) { try { if (localStorage.getItem('bs-record-w' + w)) n++; } catch (e) { /* storage blocked */ } }
-  document.getElementById('bsRec').textContent = `탈출 ${n} / 8`;
+  for (let w = 1; w <= 9; w++) { try { if (localStorage.getItem('bs-record-w' + w)) n++; } catch (e) { /* storage blocked */ } }
+  document.getElementById('bsRec').textContent = `탈출 ${n} / 9`;
   let s = null;
   try { s = JSON.parse(localStorage.getItem('s90-save-v1') || 'null'); } catch (e) { /* storage blocked */ }
   if (s) {

@@ -24,6 +24,7 @@ After the last lock the spark flies to the exit door. Door → walk out → fire
 | `id`, `week` | `'w2'`, `2`. Records are saved as `bs-record-<id>` (the theme-select page reads them). |
 | `title`, `titleHTML`, `tag`, `docTitle`, `brand` | Names. `titleHTML` may use `<em>` for the second colour line. |
 | `poster`, `posterAlt` | `'assets/poster.webp'`. |
+| `posterClue` | Optional. `true` (or a note string) when the theme image is part of the puzzles: the poster's (i) turns clue-gold, its sheet shows the note and it can be pinned (key `'poster'`). |
 | `intro` | Array of paragraphs for the intro screen (use the theme story text the user gave). |
 | `fonts`, `fontSample` | Extra fonts to preload before canvas textures draw (e.g. `'700 32px Gaegu'`), and the text they must cover. |
 | `sky`, `fog`, `exposure`, `focusIntensity` | Background/fog colour, `[near, far]`, tone-mapping exposure, focus spot multiplier. |
@@ -52,7 +53,7 @@ After the last lock the spark flies to the exit door. Door → walk out → fire
 - `mech: 'form'` with `fields: [{ label, long? }]`; answer is the stripped fields joined by `|`.
 - `mech: 'custom'` with `build(root, L, solved, ctx)`: the theme draws its own device. Return `{ value(), key?(e), typing?, before?() }`;
   `before()` runs on every 열어 보기/Enter and returning `false` stops there (use it for steps of a multi-step device).
-  `ctx` = `{ textField(root, label, len, long, solved), dial(el, set, len) → { value, key }, norm, esc, sfx, toast, submit(), feedback(msg, ok) }`. `kbhint` on the lock replaces the key hint line.
+  `ctx` = `{ textField(root, label, len, long, solved), dial(el, set, len) → { value, key }, norm, esc, sfx, toast, submit(), feedback(msg, ok) }`. `kbhint` on the lock replaces the key hint line; `note` replaces the "no related clue" line of a lock with `related: null`.
   Example: w8 L6 (a time-deposit terminal: press 도전 ten times, then a lowercase dial).
 - `hash` = `BackStage.hash(answer)` (salted FNV, base36), or an array of hashes to accept several spellings. Never put
   plain answers in the theme. Compute with node:

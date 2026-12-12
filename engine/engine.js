@@ -185,13 +185,13 @@ function rectBulbs(cx, cy0, w, h, z, step = 0.26) {
 const interactables = [];
 const ICON = {};
 function iconTex(kind) {
-  const col = { clue: '#e8b64c', seen: '#9b8558', lock: '#ff5a4a', ok: '#5fd38d', door: '#5fd38d', doorLocked: '#ff5a4a', poster: '#5fb0ea', sound: '#5fb0ea', soundSeen: '#55728a', link: '#e8b64c' }[kind];
+  const col = { clue: '#e8b64c', seen: '#9b8558', lock: '#ff5a4a', ok: '#5fd38d', door: '#5fd38d', doorLocked: '#ff5a4a', poster: '#5fb0ea', posterClue: '#e8b64c', sound: '#5fb0ea', soundSeen: '#55728a', link: '#e8b64c' }[kind];
   return tex(128, 128, g => {
     g.beginPath(); g.arc(64, 64, 50, 0, TAU); g.fillStyle = 'rgba(20,10,8,.8)'; g.fill(); g.lineWidth = 8; g.strokeStyle = col; g.stroke();
     g.fillStyle = col; g.strokeStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 60px "IBM Plex Mono", monospace';
     if (kind === 'lock' || kind === 'doorLocked') { g.fillRect(42, 60, 44, 32); g.lineWidth = 8; g.beginPath(); g.arc(64, 58, 14, Math.PI, 0); g.stroke(); }
     else if (kind === 'ok' || kind === 'door') { g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.moveTo(42, 66); g.lineTo(58, 82); g.lineTo(88, 48); g.stroke(); }
-    else if (kind === 'poster') g.fillText('i', 64, 68);
+    else if (kind === 'poster' || kind === 'posterClue') g.fillText('i', 64, 68);
     else if (kind === 'sound' || kind === 'soundSeen') {
       g.beginPath(); g.moveTo(36, 54); g.lineTo(50, 54); g.lineTo(66, 40); g.lineTo(66, 88); g.lineTo(50, 74); g.lineTo(36, 74); g.closePath(); g.fill();
       g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.arc(68, 64, 12, -0.9, 0.9); g.stroke(); g.beginPath(); g.arc(68, 64, 24, -0.9, 0.9); g.stroke();
@@ -202,7 +202,7 @@ function iconTex(kind) {
 const hasSound = c => !!(c && c.media && c.media.some(m => m.type === 'audio' || m.type === 'youtube'));
 function makeInteract(g, kind, id, label, markerH) {
   g.userData.interact = { kind, id, label };
-  let iconKind = kind === 'lock' ? 'lock' : kind === 'door' ? 'doorLocked' : kind === 'poster' ? 'poster' : 'clue';
+  let iconKind = kind === 'lock' ? 'lock' : kind === 'door' ? 'doorLocked' : kind === 'poster' ? (T.posterClue ? 'posterClue' : 'poster') : 'clue';
   if (kind === 'clue' && hasSound(CLUES[id])) iconKind = 'sound';
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ICON[iconKind], transparent: true, toneMapped: false, depthWrite: false }));
   sp.scale.set(0.26, 0.26, 0.26); sp.position.set(0, markerH, 0); sp.layers.set(1); sp.raycast = () => {};
@@ -489,6 +489,12 @@ function openClue(id) {
   openModal(html, 'sheet', media); wirePinButtons(true);
 }
 function openPoster() {
+  /* posterClue: this week the theme image is part of the puzzles (gold (i), a note, and it can be pinned like a clue) */
+  if (T.posterClue) {
+    const note = `<p class="posternote">${esc(typeof T.posterClue === 'string' ? T.posterClue : '이번 테마 이미지는 암호 풀이와 직접적인 관련이 있습니다.')}</p>`;
+    openModal(`<div class="head"><span class="eyebrow">테마 포스터 · 단서</span><h2>${esc(T.title)}</h2><span class="meta">${T.week}주차 · ${esc(T.tag)}</span>${pinButton('poster')}</div>${note}<img src="${esc(T.poster)}" alt="${esc(T.posterAlt || '')}" style="border-radius:8px;width:100%">`);
+    wirePinButtons(true); return;
+  }
   openModal(`<div class="head"><span class="eyebrow">테마 포스터</span><h2>${esc(T.title)}</h2><span class="meta">${T.week}주차 · ${esc(T.tag)}</span></div><img src="${esc(T.poster)}" alt="${esc(T.posterAlt || '')}" style="border-radius:8px;width:100%">`);
 }
 
@@ -509,7 +515,7 @@ function openLock(id) {
   const R = L.related ? RELATED[L.related] : null;
   const rel = relOk ? `<div class="section-label pinrow"><span>연관 단서 · ${esc(R.title)}</span>${pinButton('r_' + L.related)}</div><div class="rbody" style="display:flex;flex-direction:column;gap:14px">${clueBody(R)}</div>`
     : L.related ? `<div class="section-label">연관 단서</div><div class="sleeping">아직 잠들어 있습니다. 다른 자물쇠를 열면 깨어날지도 모릅니다.</div>`
-    : `<div class="meta">이 자물쇠에는 연관 단서가 없습니다. 방 안 단서 하나만으로 풀 수 있습니다.</div>`;
+    : `<div class="meta">${esc(L.note || '이 자물쇠에는 연관 단서가 없습니다. 방 안 단서 하나만으로 풀 수 있습니다.')}</div>`;
   openModal(`
     <div class="head"><span class="eyebrow">자물쇠 ${L.no} · ${esc(L.type)}</span><h2>${esc(L.name)}</h2>
       <span>${solved ? '<span class="chip ok">열림</span>' : '<span class="chip bad">잠김</span>'}</span></div>
@@ -722,7 +728,11 @@ function notesPanel() {
    open the notebook or work a lock. Cards drag by their title bar, fold to a strip, and can be tiled side by side. */
 const PIN_MAX = 6;
 const pins = [];   /* { key, el, players, folded } */
+function posterItem() {
+  return { title: T.title, media: [{ type: 'img', src: T.poster, alt: T.posterAlt || '' }] };
+}
 function pinSrc(key) {
+  if (key === 'poster') return { c: T.posterClue ? posterItem() : null, sub: '테마 포스터' };
   if (key.startsWith('r_')) { const k = key.slice(2), L = LOCKS.find(l => l.related === k); return { c: RELATED[k], sub: `연관 단서 · 자물쇠 ${L ? L.no : ''}` }; }
   return { c: CLUES[key], sub: '방 안 단서' + (CLUES[key] && CLUES[key].where ? ` · ${CLUES[key].where}` : '') };
 }
@@ -1414,7 +1424,7 @@ function run(theme) {
 
   (async () => {
     await loadFonts();
-    ['clue', 'seen', 'lock', 'ok', 'door', 'doorLocked', 'poster', 'sound', 'soundSeen', 'link'].forEach(k => ICON[k] = iconTex(k));
+    ['clue', 'seen', 'lock', 'ok', 'door', 'doorLocked', 'poster', 'posterClue', 'sound', 'soundSeen', 'link'].forEach(k => ICON[k] = iconTex(k));
     focus = new THREE.SpotLight(0xffe7c0, 0, 13, 0.42, 0.6, 1);
     focus.castShadow = true; focus.shadow.mapSize.set(1024, 1024); focus.shadow.bias = -0.0006; focus.shadow.normalBias = 0.02;
     focus.shadow.camera.near = 0.5; focus.shadow.camera.far = 14;
