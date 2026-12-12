@@ -385,7 +385,7 @@ function buildRight() {
     const lk = grp(0, 0, 0, 0, g);
     mesh(bx(0.03, 1.22, 0.03), M(0x8a9098, { metalness: 0.8, roughness: 0.3 }), 0.24, 0.62, 0.33, lk);
     locks3d.L2 = padlock(lk, 0.24, 1.08, 0.37, 0.8);
-    makeInteract(lk, 'lock', 'L2', '파일 캐비닛', 1.0);
+    makeInteract(lk, 'lock', 'L2', '파일 캐비닛', 1.55);
     g.children.forEach(o => { if (o !== lk && o.isMesh) o.userData.proxy = lk; });
     /* the memo (L2 related): a printout lying on top of the cabinet */
     const mg = grp(0, 1.255, 0.04, 0, g);

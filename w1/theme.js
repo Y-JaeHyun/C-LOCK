@@ -184,7 +184,7 @@ function buildFront() {
     locks3d.L2 = padlock(g, 0.0, 0.6, 0.37, 0.9);
     const att = plane(paperTex(31, 10, '#f3efe4'), 0.3, 0.4, true); att.rotation.x = -Math.PI / 2; att.rotation.z = 0.2; att.position.set(-0.35, 1.0, 0.05); g.add(att);
     mesh(cy(0.04, 0.035, 0.1, 14), M(0xd8d0bc), 0.45, 1.05, -0.1, g);
-    makeInteract(g, 'lock', 'L2', '교탁 서랍', 1.55);
+    makeInteract(g, 'lock', 'L2', '교탁 서랍', 1.82);
     /* seat chart on a small stand at the back edge of the desk, facing the class (hidden until L1) */
     const st = grp(0.15, 1.0, -0.25, 0, g);
     mesh(bx(0.86, 0.5, 0.02), M(0x3a2a1c, { roughness: 0.7 }), 0, 0.27, -0.015, st);

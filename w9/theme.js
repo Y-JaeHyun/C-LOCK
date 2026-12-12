@@ -370,7 +370,7 @@ function buildBack() {
     locks3d.L5 = { keypad: kp };
     makeInteract(g, 'lock', 'L5', '벽금고', 2.1); }
   /* calligraphy (L1) */
-  { const g = framed(scene, imgTex('assets/calli.webp'), 1.2, 0.8, -2.3, 2.0, Z - 0.04, Math.PI, 0x2a160c, 0.05); makeInteract(g, 'clue', 'c_calli', CLUES.c_calli.title, 2.75); }
+  { const g = framed(scene, imgTex('assets/calli.webp'), 1.2, 0.8, -2.3, 2.0, Z - 0.04, Math.PI, 0x2a160c, 0.05); makeInteract(g, 'clue', 'c_calli', CLUES.c_calli.title, 0.62); }
   poster({ x: 0, z: Z - 0.04, ry: Math.PI, y: 2.3, w: 1.1, h: 1.47 });
   /* L5 related: the instruction sheet */
   { const fr = framed(scene, imgTex('assets/count.webp'), 1.05, 0.5, 2.0, 2.05, Z - 0.04, Math.PI, 0x3a2414, 0.04); fr.visible = false; props.L5 = { kind: 'fade', m: fr, drop: 0.25 }; }

@@ -1322,6 +1322,23 @@ function updateHover() {
 }
 
 /* movement */
+/* marker occlusion: a few markers per frame cast a ray camera → marker. ownOnly = nothing but the marker's own object is in the way */
+let occMeshes = null, occI = 0, occT = 0;
+const occRay = new THREE.Raycaster(), _od = new THREE.Vector3(), _op = new THREE.Vector3();
+const shown = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+function iconOcclusion(dt) {
+  if (!interactables.length) return;
+  if (!occMeshes || (occT += dt) > 3) { occT = 0; occMeshes = []; scene.traverse(o => { if (o.isMesh && o.layers.isEnabled(0) && !o.material?.transparent) occMeshes.push(o); }); }
+  for (let k = 0; k < 3; k++) {
+    const e = interactables[occI = (occI + 1) % interactables.length];
+    e.sprite.getWorldPosition(_op); _od.copy(_op).sub(camera.position); const dist = _od.length();
+    if (dist > 12) { e.ownOnly = false; continue; }
+    occRay.set(camera.position, _od.normalize()); occRay.far = dist - 0.05;
+    const hit = occRay.intersectObjects(occMeshes, false).find(h => shown(h.object));
+    let own = false; if (hit) for (let p = hit.object; p; p = p.parent) if (p === e.g) { own = true; break; }
+    e.ownOnly = !hit || own;
+  }
+}
 function blocked(x, z) {
   const r = player.r;
   if (x < bounds[0] || x > bounds[1] || z < bounds[2] || z > bounds[3]) return true;
@@ -1368,12 +1385,15 @@ function animate(t, dt) {
     const fGoal = (state.started ? 1.5 : 0.9) * (T.focusIntensity || 1); focus.intensity += (fGoal - focus.intensity) * (1 - Math.exp(-dt * 1.5));
   }
   if (dust) { dust.rotation.y = t * 0.012; dust.position.y = Math.sin(t * 0.3) * 0.08; }
+  iconOcclusion(dt);
   for (const e of interactables) {
     e.sprite.position.y = e.baseY + Math.sin(t * 2 + e.phase) * 0.05;
     e.sprite.getWorldPosition(_v); const d = _v.distanceTo(camera.position);
     const pend = isPending(e);
-    e.sprite.material.depthTest = !pend; e.sprite.renderOrder = pend ? 10 : 0;
-    e.sprite.scale.setScalar(0.26 * (pend ? Math.max(1, d / 5) : 1) * (pend ? 1 + Math.sin(t * 4 + e.phase) * 0.08 : 1));
+    /* a marker hidden only by its own furniture (or by nothing) draws on top; one behind another object stays hidden */
+    const top = pend || e.ownOnly;
+    e.sprite.material.depthTest = !top; e.sprite.renderOrder = top ? 10 : 0;
+    e.sprite.scale.setScalar(0.26 * Math.max(1, d / (pend ? 5 : 4.5)) * (pend ? 1 + Math.sin(t * 4 + e.phase) * 0.08 : 1));
     e.sprite.material.opacity = Math.max(0, Math.min(1, (d - 1.2) / 1.3));
   }
   for (const id in locks3d) { const p = locks3d[id]; if (p.opening !== undefined && p.opening < 1) { p.opening = Math.min(1, p.opening + dt * 1.5); p.shackle.position.y = 0.085 + p.opening * 0.06; p.shackle.rotation.y = p.opening * 1.2; p.body.material.emissive = new THREE.Color(0x1a6a3a); p.body.material.emissiveIntensity = p.opening * 0.7; } }

@@ -25,9 +25,8 @@ const LOCKS = [
   { id: 'L5', no: 5, reveal: 'U0NFTkU=', name: '플라이 레일 잠금함', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: 'ob674b', related: 'calli',
     hints: ['연관 단서 「캘리그라피」는 무대 오른쪽 벽의 「알파벳 동그라미」와 짝입니다.',
       '"시작을 알리는 자리"는 1번 칸입니다. 거기서 출발해 시계 방향으로 같은 칸 수씩 건너뛰며 선을 이으면, 밤하늘에 뜨는 별 모양이 완성됩니다. 별의 꼭짓점을 지나는 순서대로 글자를 읽으세요.'] },
-  { id: 'L6', no: 6, reveal: 'RFJFQU0=', name: '무대 중앙 의자 · 대본 상자', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: 'jtwfqs', related: null,
-    hints: ['연관 단서가 없습니다. 무대 오른쪽 안쪽에 길게 걸린 「??」 현수막을 보세요.',
-      '글자가 세로로 길게 늘어나 있습니다. 핸드폰으로 사진을 찍어 화면을 눕힌 뒤, 아래쪽 끝에서 아주 낮고 비스듬한 각도로 바라보면 납작해진 글자가 읽힙니다.'] },
+  { id: 'L6', no: 6, reveal: 'RFJFQU0=', name: '무대 중앙 의자 · 대본 상자', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: 'jtwfqs', related: 'cue',
+    hints: ['연관 단서 「큐시트」는 무대 오른쪽 안쪽에 길게 걸린 「??」 현수막과 짝입니다. (현수막만으로도 풀 수 있어요.)', '"바닥에 쓰러진 배우의 시선"은 바닥에 누운 듯 아주 낮은 각도를 말합니다. 현수막 글자는 세로로 길게 늘어나 있으니, 사진을 찍어 화면을 눕힌 뒤 아래쪽 끝에서 낮고 비스듬히 바라보면 납작해진 글자가 다섯 글자로 읽힙니다.'] },
 ];
 
 const CAPTIONS = {
@@ -49,6 +48,7 @@ const CLUES = {
 };
 
 const RELATED = {
+  cue: { title: '큐시트', media: [{ type: 'img', src: 'assets/cue.webp', alt: 'CUE SHEET. SCENE 7, PAGE 3. MEMO: 바닥에 쓰러진 배우의 시선에서 무대를 바라보아라.' }] },
   actsQ: { title: '콘솔 화면의 문제', media: [{ type: 'img', src: 'assets/acts-question.webp', alt: '7-4막, 5막, 8막, 10막, 7막+4막의 값을 차례대로 작성하시오.' }] },
   routes: { title: '막별 동선', media: [{ type: 'img', src: 'assets/routes.webp', alt: '1막의 동선: 2-1-4-5-4-7 / 2막의 동선: 1-2-3-6-9-8-7-4-1 / 3막의 동선: 3-2-1-4-7-8-9 / 4막의 동선: 1-4-7-8-9-6-3 / 5막의 동선: 3-2-1-4-5-6-9-8-7' }] },
   calli: { title: '캘리그라피', media: [{ type: 'img', src: 'assets/calligraphy.webp', alt: '모든 극은 시작을 알리는 자리에서 출발한다. 그곳에서부터 일정한 간격으로 도약하라. 움직인 궤적이 어두운 밤하늘을 수놓는 가장 찬란한 형태를 완성할 때, 진짜 무대가 열린다.' }] },
@@ -340,7 +340,7 @@ function buildLeft() {
       const card = plane(tex(96, 72, (c, w, h) => { c.fillStyle = '#f2efe8'; c.fillRect(0, 0, w, h); txt(c, ch, w / 2, h / 2 + 3, 52, '#1a1a1a', MONO, 600, 'center'); }), 0.075, 0.056, true, { emissive: 0xffffff, emissiveIntensity: 0.15 });
       card.rotation.x = -1.2; card.position.set(x, 0.8, 0.12); gg.add(card);
     });
-    makeInteract(gg, 'clue', 'c_glasses', '물잔', 0.55);
+    makeInteract(gg, 'clue', 'c_glasses', '물잔', 1.15);
     top.userData.proxy = gg;
     collide(-4.7, 1.55, 2.0, 0.9); }
   /* a chair pushed out from the desk */
