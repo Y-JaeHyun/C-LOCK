@@ -1,6 +1,6 @@
 /* CLASSROOM (1주차): 타임고등학교 3학년 4반. Theme data and room for the Back Stage engine.
    Room: x -6..6 (left wall = windows + exit door, right wall = lockers), z -5.5 (blackboard) .. 5.5 (back wall), ceiling 3.8.
-   Front: teacher's desk (L1), a backpack on a chair (L6), the wall safe under the clock (L5), the classroom TV cabinet in the corner (L4). */
+   Front: teacher's desk (L2, the seat chart stands on it after L1), a backpack on a chair (L6), the wall safe under the clock (L5), the classroom TV cabinet in the corner (L4). */
 (() => {
 'use strict';
 const api = BackStage.api;
@@ -9,9 +9,9 @@ const { THREE, scene, TAU, DIGITS, M, Bm, bx, cy, mesh, grp, collide, rng, tex, 
 
 /* ---------------------------------------------------------------- puzzle data */
 const LOCKS = [
-  { id: 'L1', no: 1, reveal: 'MTMzNw==', name: '교탁 서랍', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: 'x5we7', related: null,
+  { id: 'L1', no: 1, reveal: 'MTMzNw==', name: '교실 뒤 사물함', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: 'x5we7', related: null,
     hints: ['연관 단서 없이 방 안 단서 하나로 풀립니다. 앞줄 책상의 「생활과 윤리 시험지」를 보세요.', '동그라미 친 글자를 색깔별로, 읽는 순서대로 모으세요. 빨강은 숫자, 파랑은 계산, 초록은 또 다른 숫자가 됩니다.'] },
-  { id: 'L2', no: 2, reveal: 'MjUzOTI=', name: '교실 뒤 사물함', type: '숫자 5자리', mech: 'dial', set: DIGITS, len: 5, hash: 'r93mji', related: 'seats',
+  { id: 'L2', no: 2, reveal: 'MjUzOTI=', name: '교탁 서랍', type: '숫자 5자리', mech: 'dial', set: DIGITS, len: 5, hash: 'r93mji', related: 'seats',
     hints: ['연관 단서 「교실 좌석표」는 책상 위 「시간표」와 짝입니다.', '시간표는 교탁이 아래, 좌석표는 교탁이 위에 있습니다. 시간표를 180도 돌려 좌석표에 겹친 뒤, 파랑 → 노랑 → 빨강 → 검정 순서로 색칠된 칸의 좌석 번호를 읽으세요.'] },
   { id: 'L3', no: 3, reveal: '4oaRIOKGkCDihpEg4oaRIOKGkSDihpIg4oaTIOKGkCDihpAg4oaTIOKGkiDihpMgICjsnITCt+yZvMK37JyEwrfsnITCt+ychMK37JikwrfslYTCt+yZvMK37Jm8wrfslYTCt+yYpMK37JWEKQ==', name: '반장 선거 투표함', type: '방향 자물쇠', mech: 'dir', hash: 'ikrtwo', related: 'posters',
     hints: ['연관 단서 「반장 후보 포스터」는 창가 라디오의 「노래」와 짝입니다.', '노래가 "오른손/왼손"을 부를 때마다 지금 후보가 그 손으로 가리키는 방향을 적고, "Put your hands up"이 나오면 다음 후보로 넘어가세요. 왼손·오른손은 포스터를 보는 사람 기준입니다.'] },
@@ -26,8 +26,8 @@ const LOCKS = [
 ];
 
 const CAPTIONS = {
-  L1: ['교탁 서랍이 덜컥 열렸다. 몽당 분필 하나가 굴러 나온다.', '사물함 위 빈 게시판에 좌석표가 스르르 떠올랐다.'],
-  L2: ['사물함 문이 삐걱 열렸다. 낯익은 이름표가 붙어 있다.', '교실 뒤 게시판에 반장 선거 포스터 네 장이 나붙었다.'],
+  L1: ['사물함 문이 삐걱 열렸다. 낯익은 이름표가 붙어 있다.', '교탁 위에 좌석표 한 장이 스르르 세워졌다.'],
+  L2: ['교탁 서랍이 덜컥 열렸다. 몽당 분필 하나가 굴러 나온다.', '교실 뒤 게시판에 반장 선거 포스터 네 장이 나붙었다.'],
   L3: ['투표함이 열리고, 어디선가 박수 소리가 들린다.', '교실 TV 장 선반에 영어 듣기 문제지 한 장이 내려앉았다.'],
   L4: ['TV가 지직거리며 켜졌다. 듣기 평가 방송이 시작된다.', '시계 아래 게시판에 가정통신문 한 장이 붙었다.'],
   L5: ['금고가 열리자 거꾸로 돌던 시계 바늘이 멈췄다.', '교탁 옆 책가방에 이름표가 매달렸다. 내가 몇 반이었는지 묻는다.'],
@@ -175,16 +175,23 @@ function buildFront() {
   mesh(bx(0.5, 0.36, 0.22), M(0x8a8478), -4.6, 3.35, -5.36);
   mesh(new THREE.CircleGeometry(0.12, 20), M(0x2a2a2a), -4.6, 3.35, -5.245);
 
-  /* teacher's desk with drawer — L1 */
+  /* teacher's desk with drawer — L2; the seat chart stands on it once L1 opens */
   { const g = grp(0.2, 0.16, -4.25, 0);
     mesh(bx(1.3, 0.95, 0.65), M(0x7a5232, { roughness: 0.6 }), 0, 0.48, 0, g);
     mesh(bx(1.36, 0.05, 0.7), M(0x5e3e24, { roughness: 0.5 }), 0, 0.97, 0, g);
     mesh(bx(0.9, 0.22, 0.02), M(0x6a4428), 0, 0.72, 0.335, g);
     mesh(bx(0.18, 0.04, 0.03), M(0xc9c4b8, { metalness: 0.7, roughness: 0.3 }), 0, 0.72, 0.35, g);
-    locks3d.L1 = padlock(g, 0.0, 0.6, 0.37, 0.9);
+    locks3d.L2 = padlock(g, 0.0, 0.6, 0.37, 0.9);
     const att = plane(paperTex(31, 10, '#f3efe4'), 0.3, 0.4, true); att.rotation.x = -Math.PI / 2; att.rotation.z = 0.2; att.position.set(-0.35, 1.0, 0.05); g.add(att);
     mesh(cy(0.04, 0.035, 0.1, 14), M(0xd8d0bc), 0.45, 1.05, -0.1, g);
-    makeInteract(g, 'lock', 'L1', '교탁 서랍', 1.55);
+    makeInteract(g, 'lock', 'L2', '교탁 서랍', 1.55);
+    /* seat chart on a small stand at the back edge of the desk, facing the class (hidden until L1) */
+    const st = grp(0.15, 1.0, -0.25, 0, g);
+    mesh(bx(0.86, 0.5, 0.02), M(0x3a2a1c, { roughness: 0.7 }), 0, 0.27, -0.015, st);
+    const ch = plane(imgTex('assets/seats.webp'), 0.8, 0.45, true, { roughness: 0.8 }); ch.position.set(0, 0.27, 0.0); st.add(ch);
+    mesh(bx(0.3, 0.02, 0.14), M(0x3a2a1c), 0, 0.01, -0.02, st);
+    st.visible = false; st.traverse(o => { if (o !== st) o.visible = true; });
+    props.L2 = { kind: 'pop', g: st };
     collide(0.2, -4.25, 1.4, 0.75); }
 
   /* a student's backpack on a chair beside the teacher's desk — L6; its name tag appears after L5 */
@@ -284,7 +291,7 @@ function buildLeft() {
 }
 
 function buildRight() {
-  /* lockers with the seat chart board above — L2 */
+  /* lockers with an empty notice board above — L1 */
   const lk = M(0x6f7f8a, { metalness: 0.45, roughness: 0.5 });
   for (let i = 0; i < 6; i++) {
     const z = 2.25 + i * 0.5;
@@ -293,12 +300,10 @@ function buildRight() {
     mesh(bx(0.42, 1.38, 0.02), M(0x7f8f9a, { metalness: 0.5, roughness: 0.45 }), 0, 0.77, 0.26, g);
     for (let k = 0; k < 4; k++) mesh(bx(0.24, 0.015, 0.01), M(0x40484e), 0, 1.3 - k * 0.05, 0.272, g);
     const tag = plane(tex(128, 48, (c, w, h) => { c.fillStyle = '#f2eee4'; c.fillRect(0, 0, w, h); c.fillStyle = '#333'; c.font = '600 26px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(19 + i), w / 2, h / 2 + 2); }), 0.12, 0.045, true); tag.position.set(0, 1.0, 0.275); g.add(tag);
-    if (i === 2) { locks3d.L2 = padlock(g, 0.13, 0.8, 0.3, 0.8); makeInteract(g, 'lock', 'L2', '교실 뒤 사물함', 1.75); }
+    if (i === 2) { locks3d.L1 = padlock(g, 0.13, 0.8, 0.3, 0.8); makeInteract(g, 'lock', 'L1', '교실 뒤 사물함', 1.75); }
   }
   collide(5.72, 3.5, 0.55, 3.1);
   mesh(bx(0.04, 1.1, 1.6), M(0xa8784a, { roughness: 0.9 }), 5.97, 2.35, 3.5);
-  { const ch = plane(imgTex('assets/seats.webp'), 1.45, 0.82, true, { roughness: 0.8 }); ch.position.set(5.94, 2.35, 3.5); ch.rotation.y = -Math.PI / 2; ch.visible = false; scene.add(ch);
-    props.L2 = { kind: 'fade', m: ch, drop: 0.25 }; }
   /* decor from the base image: a 404 notice and a school-event sheet */
   { const t = tex(512, 400, (c, w, h) => { c.fillStyle = '#efeadc'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c4bca8'; c.lineWidth = 10; c.strokeRect(10, 10, w - 20, h - 20); c.fillStyle = '#222'; c.textAlign = 'center'; c.font = '700 90px "IBM Plex Mono", monospace'; c.fillText('-404', w / 2, 170); c.font = '600 64px "IBM Plex Sans KR", sans-serif'; c.fillText('Not Found', w / 2, 270); });
     const m = plane(t, 1.0, 0.78, true); m.position.set(5.96, 2.45, -2.1); m.rotation.y = -Math.PI / 2; scene.add(m); }
@@ -466,14 +471,14 @@ BackStage.run({
   bounds: [-5.65, 5.65, -5.15, 5.15],
   locks: LOCKS, clues: CLUES, related: RELATED, captions: CAPTIONS,
   cut: {
-    L2: { at: [5.9, 2.35, 3.5], view: [3.5, 2.1, 3.5], color: 0xffe9b0 },
+    L2: { at: [0.35, 1.43, -4.5], view: [0.35, 1.75, -2.6], color: 0xffe9b0 },
     L3: { at: [2.0, 1.9, 5.4], view: [2.0, 2.0, 3.4], color: 0xffd36b },
     L4: { at: [4.85, 1.0, -4.85], view: [3.4, 1.8, -2.7], color: 0x8cd0ff },
     L5: { at: [3.9, 2.05, -5.4], view: [3.9, 1.95, -3.4], color: 0xffe9b0 },
     L6: { at: [2.1, 1.05, -4.1], view: [1.3, 1.75, -2.4], color: 0x5fd3ff },
   },
   focus: {
-    L1: [[0.2, 3.6, -2.6], [0.2, 0.8, -4.2]], L2: [[4.0, 3.6, 3.5], [5.6, 1.4, 3.5]], L3: [[2.0, 3.6, 3.6], [2.0, 1.1, 5.1]],
+    L1: [[4.0, 3.6, 3.5], [5.6, 1.4, 3.5]], L2: [[0.2, 3.6, -2.6], [0.2, 0.8, -4.2]], L3: [[2.0, 3.6, 3.6], [2.0, 1.1, 5.1]],
     L4: [[4.6, 3.6, -3.3], [5.05, 1.0, -4.95]], L5: [[3.9, 3.6, -3.6], [3.9, 1.3, -5.3]], L6: [[2.0, 3.6, -2.7], [2.05, 0.7, -4.15]],
     start: [[0, 3.6, 1.2], [0, 0.7, -0.6]],
   },

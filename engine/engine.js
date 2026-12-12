@@ -11,7 +11,7 @@ const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const az = 'abcdefghijklmnopqrstuvwxyz';
 const DIGITS = '0123456789';
 const TIME_LIMIT = 60 * 60;
-const HINT_LIMIT = 5;
+const HINT_LIMIT = 6;
 const REACH = 4.6;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function hash(s) { let x = 0x811c9dc5; for (const c of ('bs5:' + s)) { x ^= c.charCodeAt(0); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(36); }
@@ -26,7 +26,7 @@ document.body.insertAdjacentHTML('beforeend', `
   <div class="hud-right">
     <button id="btnLocks" type="button">자물쇠 <b id="lockCount">0/6</b></button>
     <button id="btnNotes" type="button">단서 수첩 <b id="noteCount">0</b></button>
-    <button id="btnHints" type="button">힌트 <b id="hintCount">5</b></button>
+    <button id="btnHints" type="button">힌트 <b id="hintCount">${HINT_LIMIT}</b></button>
     <button id="btnSound" type="button">소리 켬</button>
   </div>
 </div>
@@ -64,7 +64,7 @@ document.body.insertAdjacentHTML('beforeend', `
     <div class="facts">
       <div><b id="introLocks">6</b><span>자물쇠</span></div>
       <div><b>60:00</b><span>제한 시간</span></div>
-      <div><b>5</b><span>힌트</span></div>
+      <div><b>${HINT_LIMIT}</b><span>힌트</span></div>
     </div>
     <div class="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 · <kbd>Shift</kbd> 달리기 · 마우스로 시점 · 조준점에 물건을 맞추고 <kbd>클릭</kbd> 또는 <kbd>E</kbd>로 조사 · <kbd>N</kbd> 단서 수첩 · <kbd>H</kbd> 힌트 · <kbd>Esc</kbd> 커서 되찾기. 휴대폰에서는 왼쪽 조이스틱으로 이동하고 화면을 끌어 둘러봅니다. 스피커 표시가 있는 단서는 소리가 나니 이어폰을 준비하세요.</div>
     <button class="start" id="startBtn" type="button" disabled>방을 꾸미는 중…</button>
@@ -563,10 +563,10 @@ function buildDial(root, L, solved) {
     const dn = document.createElement('button'); dn.type = 'button'; dn.textContent = '▼'; dn.setAttribute('aria-label', `${i + 1}번째 칸 내리기`);
     w.append(up, face, dn); root.appendChild(w); faces.push({ w, face });
     if (solved) { face.textContent = '✓'; up.disabled = dn.disabled = true; continue; }
-    up.addEventListener('click', () => { spin(i, -1); });
-    dn.addEventListener('click', () => { spin(i, 1); });
+    up.addEventListener('click', () => { spin(i, 1); });
+    dn.addEventListener('click', () => { spin(i, -1); });
     face.addEventListener('click', () => { focus = i; render(); });
-    face.addEventListener('wheel', e => { e.preventDefault(); spin(i, e.deltaY > 0 ? 1 : -1); }, { passive: false });
+    face.addEventListener('wheel', e => { e.preventDefault(); spin(i, e.deltaY > 0 ? -1 : 1); }, { passive: false });
   }
   if (solved) return;
   function spin(i, d) { vals[i] = (vals[i] + d + set.length) % set.length; focus = i; sfx.tick(); render(); }
@@ -579,8 +579,8 @@ function buildDial(root, L, solved) {
       if (k.length === 1 && set.includes(k)) { vals[focus] = set.indexOf(k); sfx.tick(); focus = Math.min(n - 1, focus + 1); render(); return true; }
       if (k === 'ArrowLeft') { focus = Math.max(0, focus - 1); render(); return true; }
       if (k === 'ArrowRight') { focus = Math.min(n - 1, focus + 1); render(); return true; }
-      if (k === 'ArrowUp') { spin(focus, -1); return true; }
-      if (k === 'ArrowDown') { spin(focus, 1); return true; }
+      if (k === 'ArrowUp') { spin(focus, 1); return true; }
+      if (k === 'ArrowDown') { spin(focus, -1); return true; }
       if (k === 'Backspace') { focus = Math.max(0, focus - 1); render(); return true; }
       return false;
     },
