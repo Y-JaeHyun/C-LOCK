@@ -4,8 +4,11 @@
 (() => {
 'use strict';
 
-const SAVE_KEY = 's90-save-v1';
 const DEBUG = location.hash === '#debug';
+/* test mode (s90/index.html#test): pick any stage's mission and play it alone. Uses its own save key, so real progress
+   (and the main menu's summary) are never touched. #debug also turns it on. */
+const TEST = location.hash === '#test' || DEBUG;
+const SAVE_KEY = TEST ? 's90-test-v1' : 's90-save-v1';
 const NORMAL = ['행운', '수리', '타자', '암호', '눈치', '두뇌', '반응', '순서', '지식'];
 const BOSS = '보스';
 const LAST_STAGE = 9, HP_START = 3, HP_MAX = 5, PASS_PER_STAGE = 2;
@@ -128,11 +131,15 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = fal
 let view = 'home', timer = null;
 function stopTimer() { if (timer) { cancelAnimationFrame(timer.raf); clearTimeout(timer.to); timer = null; } }
 function go(v, arg) {
+  if (TEST && v === 'home') v = 'test';
   stopTimer(); view = v; const el = $('#view');
-  el.innerHTML = `<section class="screen">${SCREENS[v](arg)}</section>`;
+  el.innerHTML = `<section class="screen">${SCREENS[v](arg)}</section>` + (TEST && v !== 'test' ? testBar(v) : '');
   hud(); window.scrollTo(0, 0);
   if (BIND[v]) BIND[v](arg);
+  if (TEST && v !== 'test') { const b = $('#tback'); if (b) b.onclick = () => go('test'); }
 }
+
+
 function resume() {
   if (!S) return go('home');
   if (S.out) return go('out');
@@ -145,6 +152,39 @@ function resume() {
 
 /* ------------------------------------------------------------------ screens */
 const SCREENS = {}, BIND = {};
+
+/* ------------------------------------------------------------------ test mode */
+var testOpt = { items: true, reveal: true, history: true };
+function testBar(v) {
+  const m = S && S.stage && mission(curType && S.order ? curType() : null);
+  const rv = testOpt.reveal && v === 'brief' && m ? `<div class="card" style="margin-top:14px;border-color:#f5c542"><b>🧪 정답</b> <span>${esc(m.reveal || (m.text ? m.text.replace(/\n/g, ' ') : '') || '정답이 정해지지 않은 미션입니다 (운·게임형). 규칙대로 진행하세요.')}</span></div>` : '';
+  return `${rv}<div style="position:fixed;right:12px;bottom:12px;z-index:60"><button class="btn" type="button" id="tback">🧪 테스트 메뉴</button></div>`;
+}
+SCREENS.test = () => {
+  const stages = Object.keys(STAGES).map(Number).sort((a, b) => a - b);
+  const tog = (k, label) => `<button class="toggle" type="button" data-opt="${k}" aria-pressed="${testOpt[k]}">${label}</button>`;
+  return `<div class="card"><div class="eyebrow">🧪 테스트 모드 · 진행 기록과 분리되어 저장됩니다</div>
+    <h2 style="margin-top:6px">원하는 미션 바로 풀기</h2>
+    <p class="hint">단계와 미션을 고르면 그 미션의 브리핑 화면으로 바로 갑니다. 끝나면 왼쪽 아래 「테스트 메뉴」로 돌아오세요.</p>
+    <div class="btns" style="flex-wrap:wrap">${tog('items', '아이템·스톤 모두 지급')}${tog('reveal', '브리핑에 정답 표시')}${tog('history', '이전 단계 기록 채우기 (카이사르·지옥의 룰렛용)')}</div>
+    ${stages.map(n => `<div style="margin-top:14px"><b>${n}단계</b><div class="btns" style="flex-wrap:wrap;justify-content:flex-start;margin-top:6px">${NORMAL.concat(BOSS).map(t => STAGES[n].missions[t] ? `<button class="btn ${t === BOSS ? 'warn' : ''}" type="button" data-n="${n}" data-t="${t}">${t}<small style="display:block;opacity:.7;font-size:11px">${esc(STAGES[n].missions[t].name || STAGES[n].missions[t].kind)}</small></button>` : '').join('')}</div></div>`).join('')}
+    <p class="hint" style="margin-top:18px"><a href="index.html">테스트 모드 끄기 (일반 게임으로)</a> · <a href="../index.html">← 메인 메뉴</a></p></div>`;
+};
+BIND.test = () => {
+  document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { testOpt[b.dataset.opt] = !testOpt[b.dataset.opt]; b.setAttribute('aria-pressed', testOpt[b.dataset.opt]); });
+  document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => testPlay(+b.dataset.n, b.dataset.t));
+};
+function testPlay(n, t) {
+  S = fresh(); S.stage = n; S.phase = 'missions';
+  if (testOpt.items) { for (const k in ITEMS) S.items[k] = Math.max(1, S.items[k]); S.boxKind = 'hope'; }
+  if (testOpt.history) for (let k = 1; k < n; k++) {
+    const w = S.weeks[k] = { results: {}, passes: 0, hp: [] };
+    NORMAL.concat(BOSS).forEach(x => { const r = ['success', 'fail', 'pass'][rand(3)]; const d = r === 'success' ? 1 : r === 'fail' ? -1 : 0; w.results[x] = { r, delta: d, at: Date.now() }; S.level += d; });
+  }
+  if (t === BOSS) { S.order = NORMAL.slice(); NORMAL.forEach(x => { week().results[x] = { r: 'pass', delta: 0, at: Date.now() }; }); S.idx = 9; }
+  else { S.order = [t].concat(NORMAL.filter(x => x !== t)); S.idx = 0; }
+  log(`테스트: ${n}단계 ${t}`); save(); go('brief');
+}
 
 SCREENS.home = () => {
   const s = S, hasSave = !!s;
