@@ -6,7 +6,9 @@
    반응 (훈민정음): from its start until this stage's boss ends, a typed answer that is wrong and holds a word from
    the loanword list below fails it at once (correct answers are never checked; English letters for answers are allowed).
    순서: population density at the end of 2025 (아산 and 군산 swap places with 2023~2024 data).
-   보스 (도르마무 · 지옥의 룰렛): the grade comes from the Level — the lower, the more hopeful.
+   보스 (도르마무 · 지옥의 룰렛): ① a wheel picks the grade (희망·보통·절망), ② a wheel picks 레벨·단계·테마,
+     ③ 레벨 → the grade's level wheel; 단계 → a 1~8단계 wheel, then the grade's result wheel rewrites that stage;
+     테마 → a theme wheel (보스·행운 제외), then the same result wheel scaled to its 8 records.
      슈뢰딩거의 상자 (from the 8단계 boss) decides the boss result: 희망편 YES = success + one roulette retry,
      희망편 NO = pass, 절망편 YES = pass, 절망편 NO = fail (no roulette). No reward: the game ends here. */
 (() => {
@@ -115,11 +117,8 @@ const C = (s, p, f) => [s, p, f];
     },
     보스: {
       kind: 'hellroulette', lv: 9, name: '도르마무 · 지옥의 룰렛',
-      brief: '도르마무가 거래를 제안합니다. 레벨 룰렛으로 Level을 바꾸고, 1~8단계 중 한 단계 또는 테마 하나(보스·행운 제외)를 골라 결과 룰렛이 나온 대로 그 기록을 다시 씁니다. 등급(희망·보통·절망)은 지금 Level이 낮을수록 좋아집니다.',
-      rules: ['제한 시간 없음', '레벨 룰렛 → 기록 고르기 → 결과 룰렛', '등급은 Level로 결정', '패스·아이템 사용 불가'],
-      /* Level below 5 → 희망, 5~14 → 보통, 15 and up → 절망 */
-      gradeOf: lv => lv < 5 ? 'hope' : lv < 15 ? 'normal' : 'despair',
-      gradeRule: 'Level +4 이하 희망 · +5~+14 보통 · +15 이상 절망',
+      brief: '도르마무가 거래를 제안합니다. 먼저 등급(희망·보통·절망)을, 다음으로 레벨·단계·테마 중 하나를 룰렛으로 뽑습니다. 레벨이 나오면 레벨 룰렛만큼 Level이 바뀌고, 단계나 테마가 나오면 룰렛으로 뽑힌 1~8단계 한 단계(또는 보스·행운을 뺀 테마 하나)의 기록을 결과 룰렛대로 다시 씁니다.',
+      rules: ['제한 시간 없음', '등급 룰렛 → 종류 룰렛 → 레벨·단계·테마 룰렛', '단계·테마는 결과 룰렛까지', '패스·아이템 사용 불가'],
       grades: {
         hope: { name: '희망', lv: [6, 5, 4, 3, 2, 1, -1, -2],
           combos: [C(10, 0, 0), C(9, 1, 0), C(9, 0, 1), C(8, 2, 0), C(8, 1, 1), C(8, 0, 2), C(7, 2, 1), C(7, 1, 2)] },

@@ -339,7 +339,7 @@ function preview(t, m) {
     case 'oneline': return `<p class="q">모든 선을 한 번씩만 지나 한 번에 그리기</p>${olSVG(m.rounds[(S.cur && S.cur.pick) || 0])}`;
     case 'gobackjump': return `<p class="q big">369 대신 고 · 백 · 점프 · 내 차례 ${m.turns}번 버티기</p><p class="q">고: 그대로 · 백: 방향 반대 · 점프: 다음 숫자 건너뜀 · 차례당 ${m.turnTime}초</p>`;
     case 'lotto': return `<p class="q big">1~${m.max} 중 번호 ${m.size}개 × ${m.sets}세트</p><p class="q">미리 추첨된 당첨 번호와 한 세트라도 ${m.need}개 이상 같으면 성공</p>`;
-    case 'hellroulette': return `<p class="q big">레벨 룰렛 → 기록 고르기 → 결과 룰렛</p>`;
+    case 'hellroulette': return `<p class="q big">등급 룰렛 → 종류 룰렛 → 레벨·단계·테마 룰렛</p>`;
     case 'dicesum': return `<p class="q big">${m.count}~${m.count * 6} 중 숫자 ${m.pick}개를 고른 뒤 주사위 ${m.count}개를 굴립니다</p><p class="q">합이 고른 숫자면 성공</p>`;
     case 'pyramid': return `<p class="q">Target <b class="tgt">${m.target}</b> · 칸 3개를 골라 만드는 조합 ${m.need}개 모두 찾기</p>${pyrHTML(m, true)}`;
     case 'pongdang': return `<p class="q">${[...m.phrase].join('-')}</p><p class="q big">제시어 X- → 다음 음절 · -X → 이전 음절 · ${m.need}번 연속</p>`;
@@ -635,8 +635,7 @@ function hellPlan(tg, combo) {
   return { n: recs.length, label, ch, d: ch.reduce((a, c) => a + c.to - (c.x.delta || 0), 0) };
 }
 function hellGradeHTML(m) {
-  const gk = m.gradeOf(S.level), g = m.grades[gk];
-  return `<div class="hr-grade ${gk}"><small>지금 Level ${fmtLv(S.level)}</small><b>${g.name}</b><small>${esc(m.gradeRule)}</small></div>`;
+  return `<div class="hr-flow"><span>① 등급 <small>희망·보통·절망</small></span><span>② 종류 <small>레벨·단계·테마</small></span><span>③ 그 룰렛 <small>단계·테마는 결과 룰렛까지</small></span></div>`;
 }
 function hellBriefHTML(m) {
   const kind = boxKind(m);
@@ -1052,8 +1051,10 @@ const PLAY = {
     };
   },
   hellroulette(t, m) {
-    const g = m.grades[m.gradeOf(S.level)], box = S.cur && S.cur.box, step = $('#hrStep'), lg = $('#hrLog');
-    let retry = box === 'hope' ? 1 : 0, lvD = 0, target = null, combo = null, plan = null;
+    /* ① 등급 룰렛 (희망·보통·절망) → ② 종류 룰렛 (레벨·단계·테마) → ③ 레벨 룰렛, 또는 단계/테마 룰렛 + 결과 룰렛 */
+    const box = S.cur && S.cur.box, step = $('#hrStep'), lg = $('#hrLog'), GK = ['hope', 'normal', 'despair'];
+    const KINDS = [['level', '레벨'], ['week', '단계'], ['theme', '테마']];
+    let retry = box === 'hope' ? 1 : 0, g = null, kind = null, lvD = 0, target = null, combo = null, plan = null;
     const say = html => { lg.insertAdjacentHTML('beforeend', `<p>${html}</p>`); };
     const spin = (id, n, k, done) => {
       const svg = $('#' + id), seg = 360 / n, base = (+svg.dataset.deg || 0) + 360 * 5;
@@ -1063,54 +1064,67 @@ const PLAY = {
       svg.addEventListener('transitionend', fin, { once: true });
       setTimeout(fin, matchMedia('(prefers-reduced-motion: reduce)').matches ? 900 : 4000);
     };
+    /* one wheel step: title, labels, colours → on spin, done(k) */
+    const wheelStep = (title, labels, colors, radial, done, extra = '') => {
+      const id = 'hrW' + rand(1e6);
+      step.innerHTML = `<p class="q">${title}</p>${labelWheelSVG(labels, colors, id, radial)}${extra}
+        <div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="hrSp">돌리기</button></div><div id="hrOut" aria-live="polite"></div>`;
+      $('#hrSp').onclick = e => { e.currentTarget.disabled = true; const k = rand(labels.length); spin(id, labels.length, k, () => done(k)); };
+    };
+    const next = f => setTimeout(() => { if (!finished) f(); }, 900);
+    const alt = (a, b) => (_, i) => i % 2 ? a : b;
     const one = () => {
-      lvD = 0; target = null; combo = null; plan = null; lg.innerHTML = '';
-      step.innerHTML = `<p class="q">① 레벨 룰렛 <small>(${g.name})</small></p>${labelWheelSVG(g.lv.map(fmtLv), g.lv.map((v, i) => v > 0 ? (i % 2 ? '#1d6e8a' : '#26869f') : (i % 2 ? '#b02a3e' : '#d8344a')), 'hrW1', false)}
-        <div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="hrS1">돌리기</button></div>`;
-      $('#hrS1').onclick = e => { e.currentTarget.disabled = true; const k = rand(g.lv.length); spin('hrW1', g.lv.length, k, () => { lvD = g.lv[k]; say(`① 레벨 룰렛 <b>${fmtLv(lvD)} Level</b>`); setTimeout(() => { if (!finished) two(); }, 900); }); };
+      g = kind = target = combo = plan = null; lvD = 0; lg.innerHTML = '';
+      wheelStep('① 등급 룰렛', GK.map(k => m.grades[k].name), ['#1f8a6a', '#c79a2a', '#d8344a'], false, k => {
+        g = m.grades[GK[k]]; g.key = GK[k]; say(`① 등급 룰렛 <b class="hr-${GK[k]}">${g.name}</b>`); next(two);
+      });
     };
-    const two = () => {
-      step.innerHTML = `<p class="q">② 다시 쓸 기록을 고르세요</p>
-        <p class="hint hr-sub">단계 하나 (그 단계 10개 기록) · 숫자는 지금 그 기록의 Level 합</p>
-        <div class="hr-pick" id="hrPick">${Array.from({ length: 8 }, (_, i) => i + 1).map(k => `<button type="button" data-w="${k}" aria-pressed="false" ${hellRecs({ w: k }).length ? '' : 'disabled'}><b>${k}단계</b><small>${fmtLv(hellSum({ w: k }))}</small></button>`).join('')}</div>
-        <p class="hint hr-sub">테마 하나 (1~8단계의 그 테마 8개 기록)</p>
-        <div class="hr-pick" id="hrPick2">${m.themes.map(x => `<button type="button" data-t="${x}" aria-pressed="false" ${hellRecs({ t: x }).length ? '' : 'disabled'}><b>${x}</b><small>${fmtLv(hellSum({ t: x }))}</small></button>`).join('')}</div>
-        <div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="hrS2" disabled>③ 결과 룰렛으로</button></div>`;
-      step.onclick = e => {
-        const b = e.target.closest('[data-w],[data-t]'); if (!b || b.disabled) return;
-        target = b.dataset.w ? { w: +b.dataset.w } : { t: b.dataset.t };
-        step.querySelectorAll('[data-w],[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b));
-        $('#hrS2').disabled = false;
-      };
-      $('#hrS2').onclick = () => { if (!target) return; step.onclick = null; say(`② 고른 기록 <b>${hellName(target)}</b> (지금 ${fmtLv(hellSum(target))})`); three(); };
+    const two = () => wheelStep(`② 종류 룰렛 <small>(${g.name})</small>`, KINDS.map(x => x[1]), ['#7a5aa8', '#1d6e8a', '#26869f'], false, k => {
+      kind = KINDS[k][0]; say(`② 종류 룰렛 <b>${KINDS[k][1]}</b>`); next(kind === 'level' ? lvStep : kind === 'week' ? weekStep : themeStep);
+    });
+    const lvStep = () => wheelStep(`③ 레벨 룰렛 <small>(${g.name})</small>`, g.lv.map(fmtLv), g.lv.map((v, i) => v > 0 ? (i % 2 ? '#1d6e8a' : '#26869f') : (i % 2 ? '#b02a3e' : '#d8344a')), false, k => {
+      lvD = g.lv[k]; say(`③ 레벨 룰렛 <b>${fmtLv(lvD)} Level</b>`); four();
+    });
+    const weekStep = () => {
+      const ws = Array.from({ length: 8 }, (_, i) => i + 1).filter(w => hellRecs({ w }).length);
+      if (!ws.length) { say('③ 다시 쓸 단계 기록이 없습니다.'); return four(); }
+      wheelStep(`③ 단계 룰렛 <small>(1~8단계)</small>`, ws.map(w => `${w}단계`), ws.map(alt('#1d6e8a', '#26869f')), false, k => {
+        target = { w: ws[k] }; say(`③ 단계 룰렛 <b>${ws[k]}단계</b> (지금 ${fmtLv(hellSum(target))})`); next(comboStep);
+      });
     };
-    const three = () => {
+    const themeStep = () => {
+      const ts = m.themes.filter(x => hellRecs({ t: x }).length);
+      if (!ts.length) { say('③ 다시 쓸 테마 기록이 없습니다.'); return four(); }
+      wheelStep(`③ 테마 룰렛 <small>(보스·행운 제외)</small>`, ts, ts.map(alt('#7a5aa8', '#6a4a98')), false, k => {
+        target = { t: ts[k] }; say(`③ 테마 룰렛 <b>${ts[k]}</b> (1~8단계 ${hellRecs(target).length}개 · 지금 ${fmtLv(hellSum(target))})`); next(comboStep);
+      });
+    };
+    const comboStep = () => {
+      /* labels follow the number of records (a theme has 8: the extra successes come off) */
+      const labs = g.combos.map(c => hellPlan(target, c).label);
       const sc = c => c[0] - c[2], col = c => sc(c) >= 9 ? '#1f8a6a' : sc(c) >= 7 ? '#26869f' : sc(c) >= 5 ? '#1d6e8a' : sc(c) >= 3 ? '#7a5aa8' : '#d8344a';
-      step.innerHTML = `<p class="q">③ 결과 룰렛 <small>(${g.name})</small></p>${labelWheelSVG(g.combos.map(comboTxt), g.combos.map(col), 'hrW2', true)}
-        <ul class="hr-list" id="hrList">${g.combos.map((c, i) => `<li data-i="${i}">${comboTxt(c)}</li>`).join('')}</ul>
-        <div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="hrS3">돌리기</button></div><div id="hrOut" aria-live="polite"></div>`;
-      $('#hrS3').onclick = e => {
-        e.currentTarget.disabled = true; const k = rand(g.combos.length);
-        spin('hrW2', g.combos.length, k, () => { combo = g.combos[k]; $(`#hrList [data-i="${k}"]`).classList.add('on'); say(`③ 결과 룰렛 <b>${comboTxt(combo)}</b>`); $('#hrS3').parentNode.remove(); four(); });
-      };
+      wheelStep(`④ 결과 룰렛 <small>(${g.name} · ${esc(hellName(target))})</small>`, labs, g.combos.map(col), true, k => {
+        combo = g.combos[k]; $(`#hrList [data-i="${k}"]`).classList.add('on'); say(`④ 결과 룰렛 <b>${labs[k]}</b>`); four();
+      }, `<ul class="hr-list" id="hrList">${labs.map((l, i) => `<li data-i="${i}">${l}</li>`).join('')}</ul>`);
     };
     const four = () => {
-      plan = hellPlan(target, combo);
-      const tot = lvD + plan.d;
-      const out = $('#hrOut'); out.innerHTML = `<div class="hr-sum"><p>${esc(hellName(target))} 기록 ${plan.n}개 → <b>${plan.label}</b>${plan.n < 10 ? ` <small>(기록이 ${plan.n}개라 성공 ${10 - plan.n}개를 뺌)</small>` : ''}</p>
-        ${plan.ch.length ? `<ul class="hr-ch">${plan.ch.map(c => `<li>${c.k}단계 ${esc(c.t)} · ${R_LABEL[c.x.r]} → <b class="r-${c.r}">${R_LABEL[c.r]}</b></li>`).join('')}</ul>` : '<p class="hint">바뀌는 기록이 없습니다.</p>'}
-        <p class="hr-tot">레벨 룰렛 ${fmtLv(lvD)} · 기록 변화 ${fmtLv(plan.d)} → 누적 Level ${fmtLv(S.level)} → <b>${fmtLv(S.level + tot)}</b></p></div>
+      plan = target && combo ? hellPlan(target, combo) : { n: 0, label: '', ch: [], d: 0 };
+      const tot = lvD + plan.d, sp = $('#hrSp'); if (sp) sp.parentNode.remove();
+      const out = $('#hrOut'); out.innerHTML = `<div class="hr-sum">${target ? `<p>${esc(hellName(target))} 기록 ${plan.n}개 → <b>${plan.label}</b></p>
+        ${plan.ch.length ? `<ul class="hr-ch">${plan.ch.map(c => `<li>${c.k}단계 ${esc(c.t)} · ${R_LABEL[c.x.r]} → <b class="r-${c.r}">${R_LABEL[c.r]}</b></li>`).join('')}</ul>` : '<p class="hint">바뀌는 기록이 없습니다.</p>'}` : ''}
+        <p class="hr-tot">${kind === 'level' ? `레벨 룰렛 ${fmtLv(lvD)}` : `기록 변화 ${fmtLv(plan.d)}`} → 누적 Level ${fmtLv(S.level)} → <b>${fmtLv(S.level + tot)}</b></p></div>
         <div class="btns" style="justify-content:center"><button class="btn go big" type="button" id="hrOk">이대로 확정</button>${retry ? '<button class="btn big" type="button" id="hrRe">📦 룰렛 재도전 (1회)</button>' : ''}</div>`;
       out.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       $('#hrOk').onclick = () => {
         if (finished) return;
-        S.level += lvD + plan.d;
+        S.level += tot;
         const touched = new Set();
         plan.ch.forEach(c => { c.x.r = c.r; c.x.delta = c.to; c.x.hell = true; touched.add(c.k); });
         touched.forEach(k => { const w = S.weeks[k]; if (w && w.closed) w.level = Object.values(w.results).reduce((a, x) => a + (x.delta || 0), 0); });
-        hellInfo = { grade: g.name, lv: lvD, name: hellName(target), combo: comboTxt(combo) + (plan.n < 10 ? ` (기록 ${plan.n}개 기준 ${plan.label})` : ''), d: plan.d, n: plan.ch.length };
-        log(`지옥의 룰렛: ${g.name} · 레벨 ${fmtLv(lvD)} · ${hellName(target)} → ${comboTxt(combo)} (${fmtLv(plan.d)})`);
-        end(t, box === 'hope' ? 'success' : 'pass', `${g.name} · 레벨 룰렛 ${fmtLv(lvD)} · ${hellName(target)} → ${hellInfo.combo} (기록 ${fmtLv(plan.d)})`);
+        const what = kind === 'level' ? `레벨 룰렛 ${fmtLv(lvD)}` : target ? `${hellName(target)} → ${plan.label} (기록 ${fmtLv(plan.d)})` : '바뀐 기록 없음';
+        hellInfo = { grade: g.name, kind, lv: lvD, name: target ? hellName(target) : '', combo: plan.label, d: plan.d, n: plan.ch.length, what };
+        log(`지옥의 룰렛: ${g.name} · ${what}`);
+        end(t, box === 'hope' ? 'success' : 'pass', `${g.name} · ${what}`);
       };
       const re = $('#hrRe'); if (re) re.onclick = () => { retry--; toast('📦 희망편 · 룰렛을 처음부터 다시 돌립니다.'); one(); };
     };
@@ -1583,7 +1597,7 @@ SCREENS.result = ({ t, r, why }) => {
   if ((r === 'fail' || r === 'shield' || r === 'space') && m.kind === 'hanoi') reveal = `<div class="reveal">${m.lens.map((n, i) => `${i + 1}번(${n}글자) 예 <b>${esc(m.words.filter(w => [...w].length === n).slice(0, 3).join(', '))}</b>`).join('<br>')}</div>`;
   const reward = boss && STAGES[S.stage].bossReward && (r === 'success' || (wr && wr.chronos)) ? (() => { const k = STAGES[S.stage].bossReward; return `<p class="note">${r === 'success' ? '' : '⏳ 크로노스의 눈 덕분에 '}${ITEMS[k].icon} <b>${ITEMS[k].name}</b> 획득 — ${esc(ITEMS[k].desc)}</p>`; })() : '';
   const box = boss && STAGES[S.stage].bossReward === 'box' && S.boxKind ? `<p class="note">📦 <b>슈뢰딩거의 상자</b> ${esc(BOX_TXT[S.boxKind])}</p>` : '';
-  const rl = wr && wr.roulette, hl = rl ? `<p class="note">🌀 지옥의 룰렛 (${esc(rl.grade)}) · 레벨 룰렛 ${fmtLv(rl.lv)} · ${esc(rl.name)} → ${esc(rl.combo)} · 기록 ${rl.n}개 바뀜 (Level ${fmtLv(rl.d)})</p>` : '';
+  const rl = wr && wr.roulette, hl = rl ? `<p class="note">🌀 지옥의 룰렛 (${esc(rl.grade)}) · ${rl.what ? esc(rl.what) + (rl.n ? ` · 기록 ${rl.n}개 바뀜` : '') : `레벨 룰렛 ${fmtLv(rl.lv)} · ${esc(rl.name)} → ${esc(rl.combo)} · 기록 ${rl.n}개 바뀜 (Level ${fmtLv(rl.d)})`}</p>` : '';
   const hm = hunminNote ? `<p class="note">${esc(hunminNote)}</p>` : ''; hunminNote = '';
   const hmLive = r === 'hunmin' ? '<p class="note">🗣️ 지금부터 입력한 답에 외래어가 섞이면 즉시 실패합니다. 결과는 보스가 끝난 뒤 정해집니다.</p>' : '';
   const cz = wr && wr.caesar ? `<p class="note">☀️ 카이사르의 달력 · 1~6단계 ${esc(t)} 결과 ${wr.caesar.n}개를 패스로 바꿨습니다 (Level ${wr.caesar.d >= 0 ? '+' : ''}${wr.caesar.d})</p>` : '';
