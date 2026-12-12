@@ -13,22 +13,22 @@ const KR = '"IBM Plex Sans KR", sans-serif', HAND = 'Gaegu, cursive', MONO = '"I
 
 /* ---------------------------------------------------------------- puzzle data */
 const LOCKS = [
-  { id: 'L1', no: 1, name: '책상 서랍', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '1ymasvh', related: null,
+  { id: 'L1', no: 1, reveal: 'SEFURQ==', name: '책상 서랍', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '1ymasvh', related: null,
     hints: ['연관 단서 없이 방 안 단서 하나로 풀립니다. 책상 왼쪽 모니터의 「엑셀 시트」를 보세요.',
       '수식마다 SUM 괄호 안의 셀 범위를 시트 위에 직접 칠해 보세요. 칠해진 칸이 알파벳 한 글자 모양이 됩니다. 수식 1 → 4 순서로 읽으세요.'] },
-  { id: 'L2', no: 2, name: '파일 캐비닛', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: 'ejvrl1', related: 'memo',
+  { id: 'L2', no: 2, reveal: 'RkFJTA==', name: '파일 캐비닛', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: 'ejvrl1', related: 'memo',
     hints: ['연관 단서 「메모」는 안락의자 위 태블릿의 「폴더」와 짝입니다.',
       '메모의 "n -> m"은 n번 폴더 이름(앞의 번호는 빼고)에서 m번째 글자를 뜻합니다. 1번부터 4번까지 차례로 모으세요.'] },
-  { id: 'L3', no: 3, name: '프린터 용지함', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '1jqz03a', related: 'numbers',
+  { id: 'L3', no: 3, reveal: 'TElFUw==', name: '프린터 용지함', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '1jqz03a', related: 'numbers',
     hints: ['연관 단서 「숫자 이미지」는 소파 옆 노트북에서 흘러나오는 「노래」와 짝입니다.',
       '노래 제목이 곧 할 일입니다. 숫자 네 개를 그 제목만큼 돌려(위아래가 뒤집히게) 보면 알파벳처럼 읽힙니다. 돌리면 읽는 순서도 반대가 됩니다.'] },
-  { id: 'L4', no: 4, name: 'TV 장 금고', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: '1gl989q', related: 'video',
+  { id: 'L4', no: 4, reveal: 'OTA3Mw==', name: 'TV 장 금고', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: '1gl989q', related: 'video',
     hints: ['연관 단서 「영상」은 책상 위 「계산기」와 짝입니다.',
       '영상 속 폴더 네 개의 자리를 계산기 숫자 키패드 위에 겹쳐 보세요. 폴더 줄 사이 간격이 2:1이라는 점에 주의해 키패드의 줄에 맞추고, 영상에서 선택되는 순서대로 겹친 숫자를 읽습니다.'] },
-  { id: 'L5', no: 5, name: '서랍장', type: '숫자 3자리', mech: 'dial', set: DIGITS, len: 3, hash: '1nb26fc', related: 'calli',
+  { id: 'L5', no: 5, reveal: 'NzAy', name: '서랍장', type: '숫자 3자리', mech: 'dial', set: DIGITS, len: 3, hash: '1nb26fc', related: 'calli',
     hints: ['연관 단서 「캘리그라피」는 책상 오른쪽 모니터의 「컴퓨터 화면」과 짝입니다.',
       '「흠결」은 화면 속 오류 번호, 「흔적」은 문서에 남은 글자 수입니다. 흠결은 반으로 줄이고 흔적은 두 배로 늘린 뒤, 둘을 더하세요.'] },
-  { id: 'L6', no: 6, name: '낡은 PC 본체', type: '방향 자물쇠', mech: 'dir', hash: '1ii5v88', related: 'pwmemo',
+  { id: 'L6', no: 6, reveal: '4oaTIOKGkCDihpIg4oaSIOKGkyDihpIg4oaTIOKGkCDihpIg4oaSICAo7JWEwrfsmbzCt+yYpMK37JikwrfslYTCt+yYpMK37JWEwrfsmbzCt+yYpMK37JikKQ==', name: '낡은 PC 본체', type: '방향 자물쇠', mech: 'dir', hash: '1ii5v88', related: 'pwmemo',
     hints: ['연관 단서 「비밀번호 찾기 메모」는 왼쪽 벽 화이트보드의 「순서도」와 짝입니다.',
       '메모에 적힌 일을 순서대로 따라 순서도의 칸을 옮겨 다니며, 움직일 때마다 방향(위·아래·왼쪽·오른쪽)을 적으세요. 같은 두 칸을 오가는 것도 매번 한 번의 이동입니다. 모두 열 번 움직입니다.'] },
 ];

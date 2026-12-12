@@ -13,22 +13,22 @@ const SANS = '"IBM Plex Sans KR", sans-serif';
 
 /* ---------------------------------------------------------------- puzzle data */
 const LOCKS = [
-  { id: 'L1', no: 1, name: '작업용 노트북', type: '한글 4글자', mech: 'text', len: 4, label: '한글 4글자', hash: '1gch1rd', related: null,
+  { id: 'L1', no: 1, reveal: '7KeA7Lmc7ZWY66Oo', name: '작업용 노트북', type: '한글 4글자', mech: 'text', len: 4, label: '한글 4글자', hash: '1gch1rd', related: null,
     hints: ['연관 단서 없이 방 안 단서 하나로 풀립니다. 책상 위에 펼쳐진 스프링 노트 「일기장 1」을 보세요.',
       '빨간 밑줄이 그어진 글자를 찾으세요. 밑줄이 1줄, 2줄, 3줄, 4줄인 글자를 밑줄 개수 순서대로 한 글자씩 이어 읽습니다.'] },
-  { id: 'L2', no: 2, name: '책상 옆 서랍장', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: '1enkdw9', related: 'kakao',
+  { id: 'L2', no: 2, reveal: 'U1RBRkY=', name: '책상 옆 서랍장', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: '1enkdw9', related: 'kakao',
     hints: ['연관 단서 「편집자 카톡」은 책상 위 낡은 「일기장 2」와 짝입니다.',
       '카톡이 연도를 알려 줍니다. 그 해의 달력으로 일기에 나온 날짜(2일, 5일, 15일, 22일)가 무슨 요일인지 따지고, 중간의 "8월"도 영어 달 이름으로 바꾸세요. 일기에 나온 순서대로 영어 이름의 첫 글자를 모읍니다.'] },
-  { id: 'L3', no: 3, name: '원고 보관함', type: '한글 3글자', mech: 'text', len: 3, label: '한글 3글자', hash: 'k7flx4', related: 'email',
+  { id: 'L3', no: 3, reveal: '6rCc7Jew7ISx', name: '원고 보관함', type: '한글 3글자', mech: 'text', len: 3, label: '한글 3글자', hash: 'k7flx4', related: 'email',
     hints: ['연관 단서 「편집자 이메일」은 코르크 보드의 「영어 단어 카드」와 짝입니다.',
       '이메일의 "000"은 이야기 전개에 꼭 필요한 한글 3글자입니다. 카드의 영어 단어를 하나씩 우리말 한 글자로 옮겨 차례로 이어 보세요.'] },
-  { id: 'L4', no: 4, name: '원고 배송 가방', type: '숫자 5자리', mech: 'dial', set: DIGITS, len: 5, hash: 'xo5lrp', related: 'prison',
+  { id: 'L4', no: 4, reveal: 'NDgwOTE=', name: '원고 배송 가방', type: '숫자 5자리', mech: 'dial', set: DIGITS, len: 5, hash: 'xo5lrp', related: 'prison',
     hints: ['연관 단서 「지도 앱 \'감옥\'」은 코르크 보드의 「섬(시간, 감옥) = ?」 출력물과 짝입니다.',
       '"섬"은 영어 sum처럼 읽힙니다. \'시간\' 가게와 \'감옥\' 가게 화면에서 우편번호를 찾아 두 수를 더하세요.'] },
-  { id: 'L5', no: 5, name: '계약서 금고', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '1kbn4dp', related: 'memo',
+  { id: 'L5', no: 5, reveal: 'U1RPUA==', name: '계약서 금고', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '1kbn4dp', related: 'memo',
     hints: ['연관 단서 「화이트보드 메모」는 안락의자 옆 탁자의 「계약서에 포함된 규약」과 짝입니다.',
       '규약에서 \'포기\'라는 말이 나오는 조항 네 곳을 찾으세요. 그 문장 안, 괄호 속에 숨은 영문자를 조항 순서대로 읽습니다.'] },
-  { id: 'L6', no: 6, name: '시제품 상자', type: '대문자 7자리', mech: 'dial', set: AZ, len: 7, hash: '1a4tlbk', related: 'erased',
+  { id: 'L6', no: 6, reveal: 'RU5ER0FNRQ==', name: '시제품 상자', type: '대문자 7자리', mech: 'dial', set: AZ, len: 7, hash: '1a4tlbk', related: 'erased',
     hints: ['연관 단서 「일부가 지워진 무언가」는 책장 라디오의 「노래」와 짝입니다.',
       '노래 제목이 그림을 읽는 방법입니다. 물감을 찍어 접은 것처럼, 좌우가 뒤집힌 오른쪽 반쪽을 다시 뒤집어 왼쪽 위 절반에 맞대면 7글자 영어가 됩니다.'] },
 ];

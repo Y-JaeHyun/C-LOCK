@@ -9,17 +9,17 @@ const { THREE, scene, TAU, DIGITS, AZ, az, M, Bm, bx, cy, mesh, grp, collide, rn
 
 /* ---------------------------------------------------------------- puzzle data */
 const LOCKS = [
-  { id: 'L1', no: 1, name: '단골 테이블 수저 서랍', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: '7yr2he', related: 'order',
+  { id: 'L1', no: 1, reveal: 'MzI4Ng==', name: '단골 테이블 수저 서랍', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: '7yr2he', related: 'order',
     hints: ['연관 단서 「번호판 · 주문내역」은 왼쪽 벽의 「음식 사진 모음」과 짝입니다.', '음식 사진 3×3을 번호판 1~9 위에 그대로 겹쳐 보세요. 주문내역의 시간 순서대로, 주문한 음식이 놓인 칸의 번호를 읽습니다.'] },
-  { id: 'L2', no: 2, name: '입구 예약 장부함', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: '1yh1vfs', related: 'reserved',
+  { id: 'L2', no: 2, reveal: 'WU9VVEg=', name: '입구 예약 장부함', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: '1yh1vfs', related: 'reserved',
     hints: ['연관 단서 「예약석 표지」는 왼쪽 벽의 「이달의 빙고 이벤트」 달력과 짝입니다.', '테이블 번호를 날짜로 보세요. 표지가 꽂힌 순서(위에서 아래)대로, 달력에서 그 날짜 칸의 알파벳을 읽습니다.'] },
-  { id: 'L3', no: 3, name: '벌주 냉장고', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: '169uw5q', related: 'kakao',
+  { id: 'L3', no: 3, reveal: 'MzMyMQ==', name: '벌주 냉장고', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: '169uw5q', related: 'kakao',
     hints: ['연관 단서 「벌주 제조법」 카톡은 앞쪽 벽의 「진열대의 술」과 짝입니다.', '제조법에 나오는 술 순서대로, 진열대에 그 술이 몇 병 놓여 있는지 세어 적으세요. 윗줄과 아랫줄을 모두 셉니다.'] },
-  { id: 'L4', no: 4, name: '낙서벽 방명록함', type: '숫자 5자리', mech: 'dial', set: DIGITS, len: 5, hash: '1q5vo9', related: 'calli',
+  { id: 'L4', no: 4, reveal: 'NTEzODM=', name: '낙서벽 방명록함', type: '숫자 5자리', mech: 'dial', set: DIGITS, len: 5, hash: '1q5vo9', related: 'calli',
     hints: ['연관 단서 「캘리그라피」는 오른쪽 벽의 「다트 놀이」와 짝입니다.', '글씨에 쓰인 색이 나오는 순서(검정 → 빨강 → 노랑 → 파랑)대로, 같은 색 다트가 꽂힌 구역의 숫자를 읽어 이으세요. 더블·트리플 배수는 쓰지 않습니다.'] },
-  { id: 'L5', no: 5, name: '카운터 컴퓨터', type: '소문자 6자리', mech: 'dial', set: az, len: 6, hash: 'xaefgc', related: 'memo',
+  { id: 'L5', no: 5, reveal: 'YWx3YXlz', name: '카운터 컴퓨터', type: '소문자 6자리', mech: 'dial', set: az, len: 6, hash: 'xaefgc', related: 'memo',
     hints: ['연관 단서 「컴퓨터 비밀번호 메모」는 구석 자리 「술취한 아조씨」의 혼잣말과 짝입니다.', '메모대로 KQta를 치려면 Caps Lock까지 포함해 어떤 키를 어떤 순서로 눌러야 할지 적어 보세요. 그리고 취한 아저씨처럼 키보드에서 각 키의 한 칸 오른쪽 키를 눌렀다고 생각하세요.'] },
-  { id: 'L6', no: 6, name: '카드 결제 단말기', type: '소문자 4자리', mech: 'dial', set: az, len: 4, hash: '17cyikv', related: 'signature',
+  { id: 'L6', no: 6, reveal: 'Z2FtZQ==', name: '카드 결제 단말기', type: '소문자 4자리', mech: 'dial', set: az, len: 4, hash: '17cyikv', related: 'signature',
     hints: ['방 안 단서 없이, 연관 단서 「시그니처 메뉴」와 사장님 말씀만으로 풀립니다.', '괄호는 빼고 보세요. L은 등호 왼쪽(분류), R은 등호 오른쪽(메뉴 이름)입니다. 사장님이 부른 순서대로, 그 기호의 단어에서 맨 앞부터 숫자번째 글자를 뽑으세요.'] },
 ];
 

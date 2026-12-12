@@ -34,17 +34,17 @@ function signDevice(root, L, solved, ctx) {
 
 /* ---------------------------------------------------------------- puzzle data */
 const LOCKS = [
-  { id: 'L1', no: 1, name: '괘종시계', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: '1pvsh9j', related: null,
+  { id: 'L1', no: 1, reveal: 'Q0xJQ0s=', name: '괘종시계', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: '1pvsh9j', related: null,
     hints: ['연관 단서 없이 방 안 「붓글씨」 하나로 풀립니다.', '억겁의 시간 = CLOCK. 끝없는 순환(O)을 지우고 나(I)를 채우면? 그때 울리는 소리, 다섯 글자입니다.'] },
-  { id: 'L2', no: 2, name: '발판 상자', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '1j8mg7b', related: 'days',
+  { id: 'L2', no: 2, reveal: 'U1RFUA==', name: '발판 상자', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '1j8mg7b', related: 'days',
     hints: ['연관 단서의 세 문장은 테마 포스터와 짝입니다. 이번 주는 테마 이미지가 단서예요. 방 바닥의 나침반도 같은 그림입니다.', '3 days ago는 PAST, After …는 FUTURE, Today는 PRESENT. 문장 속 숫자번째 글자를 차례로 뽑으세요(PAST의 3번째, FUTURE의 3번째와 6번째, PRESENT의 1번째).'] },
-  { id: 'L3', no: 3, name: '타임카드 기록기', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: 'vhepju', related: 'times',
+  { id: 'L3', no: 3, reveal: 'NjQ2NQ==', name: '타임카드 기록기', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: 'vhepju', related: 'times',
     hints: ['연관 단서의 네 곳은 지나온 방들입니다. 그곳에 도착한 순간을 담아 둔 무언가가 이 홀에 걸려 있어요.', '왼쪽 벽 기념사진 중 교실·술집·책상·모니터 사진만 고르세요. 사진 구석에 찍힌 시각을 네 자리 숫자로 읽어(예: 08:05 → 0805) 모두 더합니다.'] },
-  { id: 'L4', no: 4, name: '원고함', type: '한글 5자리', mech: 'text', len: 5, hash: '1uir1on', related: 'symbols',
+  { id: 'L4', no: 4, reveal: '64KY7J2Y7J207JW86riw', name: '원고함', type: '한글 5자리', mech: 'text', len: 5, hash: '1uir1on', related: 'symbols',
     hints: ['연관 단서의 특수문자는 책장 「지나온 이야기」 다섯 권 속에 숨어 있습니다. *는 아무 글자 한 자, 즉 특수문자 바로 앞 글자입니다.', '특수문자 바로 앞 글자를 순서대로 모으면 다섯 글자가 됩니다. %로 얻은 글자에는 「미음 안 받을 용기」(ㅁ을 받지 않음), &로 얻은 글자에는 「기역 안 하는 법」(ㄱ을 쓰지 않음)을 적용해 받침을 빼세요.'] },
-  { id: 'L5', no: 5, name: '벽금고', type: '숫자 키패드', mech: 'keypad', set: DIGITS, hash: 'wkektb', related: 'count',
+  { id: 'L5', no: 5, reveal: 'NTUy', name: '벽금고', type: '숫자 키패드', mech: 'keypad', set: DIGITS, hash: 'wkektb', related: 'count',
     hints: ['연관 단서의 지시문은 강대 위 「시를 쓸 수 있는 시간」(시)과 짝입니다. 제목도 시의 일부입니다.', '두 번 이상 나온 명사는 셋입니다(시, 시간, 내일). 많이 나온 것부터 횟수를 이어 쓰세요.'] },
-  { id: 'L6', no: 6, name: '출입 서명대', type: '기타 장치', mech: 'custom', build: signDevice, hash: '1dxtdvs', related: null,
+  { id: 'L6', no: 6, reveal: '7KCV7ZW07KeEIOuLtSDsl4bsnYwg4oCUIOyekOq4sCDsnbTrpoQo64uJ64Sk7J6E64+EIOqwgOuKpSnsnYQg7KCB7Jy866m0IOyXtOumveuLiOuLpA==', name: '출입 서명대', type: '기타 장치', mech: 'custom', build: signDevice, hash: '1dxtdvs', related: null,
     note: '마지막 장치입니다. 풀 암호는 없습니다. 여기까지 걸어온 사람의 이름을 적으세요.',
     kbhint: '이름(닉네임)을 적고 Enter(또는 열어 보기)를 누르세요. 어떤 이름이든 괜찮습니다.',
     hints: ['정답은 따로 없습니다. 당신의 이름을 적으세요.', '닉네임이든 본명이든, 이 문은 자기 이름으로 엽니다.'] },

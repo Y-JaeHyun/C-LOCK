@@ -140,17 +140,17 @@ function loopDevice(root, L, solved, ctx) {
 /* ---------------------------------------------------------------- puzzle data */
 const MIX = DIGITS + AZ;
 const LOCKS = [
-  { id: 'L1', no: 1, name: '대여 금고함', type: '숫자+대문자 5자리', mech: 'dial', set: MIX, len: 5, hash: '1imozhp', related: 'overlay',
+  { id: 'L1', no: 1, reveal: 'MjZMT0c=', name: '대여 금고함', type: '숫자+대문자 5자리', mech: 'dial', set: MIX, len: 5, hash: '1imozhp', related: 'overlay',
     hints: ['연관 단서 「투명 마스크」는 벤치 위 휴대폰의 「대화」와 짝입니다.', '"쟤 제이야" = J. 마스크를 180° 돌려 구멍 다섯 개가 J 모양이 되게 시트에 맞추고, J의 갈고리 끝(왼쪽 아래)부터 위로 따라 읽으세요.'] },
-  { id: 'L2', no: 2, name: '은행 창구 금전함', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: '14u2zvn', related: 'calli',
+  { id: 'L2', no: 2, reveal: 'QVNTRVQ=', name: '은행 창구 금전함', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: '14u2zvn', related: 'calli',
     hints: ['연관 단서 붓글씨는 왼쪽 벽의 「금고 설계도(미로)」와 짝입니다.', '미로의 위쪽 입구에서 아래쪽 출구까지 길을 따라가며, 지나는 칸의 알파벳을 순서대로 모으세요. 다섯 글자, 지금의 나를 위한 \'밑천\'입니다.'] },
-  { id: 'L3', no: 3, name: '서류 보관 캐비닛', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: 'nlnhgv', related: null,
+  { id: 'L3', no: 3, reveal: 'MzY2Mw==', name: '서류 보관 캐비닛', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: 'nlnhgv', related: null,
     hints: ['연관 단서 없이 방 안 단서 하나로 풀립니다. 오른쪽 뒤 백업 서버의 「용량 기록」을 보세요.', '회차마다 늘어난 양(0, 4, 5, 10)을 보세요. 다음 증가량은 "앞의 두 증가량의 합 + 1"입니다. 6회차와 7회차의 용량을 이어 쓰세요.'] },
-  { id: 'L4', no: 4, name: 'ATM', type: '숫자 키패드', mech: 'keypad', set: DIGITS, hash: '373ba', related: null,
+  { id: 'L4', no: 4, reveal: 'MTMzMA==', name: 'ATM', type: '숫자 키패드', mech: 'keypad', set: DIGITS, hash: '373ba', related: null,
     hints: ['연관 단서 없이 풀립니다. 창구 위 「계좌 ID 장부」를 보세요.', '[ID: a, b] = a × b × (a + b)입니다. [9, 6]과 [8, 5]를 각각 계산해 더하세요.'] },
-  { id: 'L5', no: 5, name: '시계지기 동상 받침대', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: '1sr8yra', related: 'write',
+  { id: 'L5', no: 5, reveal: 'VFJBQ0U=', name: '시계지기 동상 받침대', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: '1sr8yra', related: 'write',
     hints: ['연관 단서 「WRITE」는 왼쪽 책상의 「스케치북의 시」와 짝입니다.', '시처럼 "그리고, 지우고"를 번갈아 하세요. WRITE에 T를 그리고(더하고), W를 지우고(빼고), A를 그리고, I를 지우고, C를 그리고, T를 지웁니다. 남은 다섯 글자를 시 속 \'자국\'이라는 뜻의 영어 단어로 배열하세요.'] },
-  { id: 'L6', no: 6, name: '시간 적립 단말기', type: '기타 장치', mech: 'custom', build: loopDevice, hash: '1eqi0dv', related: 'loop',
+  { id: 'L6', no: 6, reveal: 'bG9vcA==', name: '시간 적립 단말기', type: '기타 장치', mech: 'custom', build: loopDevice, hash: '1eqi0dv', related: 'loop',
     kbhint: '도전하기(또는 Enter)를 눌러 도전을 기록하세요. 마지막 단계에서는 소문자 다이얼을 돌려 열어 보기를 누릅니다.',
     hints: ['연관 단서 영상과 단말기가 짝입니다. 단말기는 실패할 때마다 시간을 되감아 같은 순간으로 돌려보냅니다. 끝까지 도전해 보세요.', '열 번째 도전 뒤에 나오는 문장은 영상 속 닥터 스트레인지의 대사입니다. 도르마무를 시간의 고리에 가둔 그가 마지막에 "… and I\'ll break the ____."라고 말합니다. 네 글자를 넣으세요.'] },
 ];

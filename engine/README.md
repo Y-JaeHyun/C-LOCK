@@ -45,6 +45,7 @@ After the last lock the spark flies to the exit door. Door → walk out → fire
 ## Locks
 ```js
 { id: 'L1', no: 1, name: '교탁 서랍', type: '숫자 4자리', mech: 'dial', set: DIGITS, len: 4, hash: 'x5we7', related: null,
+  reveal: '<base64>',            // 3단계 힌트(정답 공개) text: node tools/hash.mjs reveal '정답 문구'
   hints: ['1단계: which room clue pairs with it', '2단계: how to solve'] }
 ```
 - `mech: 'dial'` with `set` = `api.DIGITS` / `api.AZ` / `api.az` (lowercase) and `len`.

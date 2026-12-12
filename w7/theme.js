@@ -13,17 +13,17 @@ const CAFE = 'https://cafe.naver.com/f-e/cafes/20028811/articles/128903?boardtyp
 const ARABIC = 'تايم آيلاندو جينهينغ شي جاك نالتشا يودول غولزا';
 
 const LOCKS = [
-  { id: 'L1', no: 1, name: '사진 앨범 상자', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '1050au8', related: null,
+  { id: 'L1', no: 1, reveal: 'WU9MTw==', name: '사진 앨범 상자', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '1050au8', related: null,
     hints: ['연관 단서 없이 방 안 단서 하나로 풀립니다. 오른쪽 벽에 걸린 「네컷 사진」을 보세요.', '친구 넷이 칸마다 몸으로 알파벳 한 글자를 만들고 있습니다. 누워서 만든 원, 선 사람과 앉은 줄이 만든 꺾인 선도 글자예요. 위 칸부터 읽으세요.'] },
-  { id: 'L2', no: 2, name: '카메라 가방', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '1b9uu79', related: null,
+  { id: 'L2', no: 2, reveal: 'U05BUA==', name: '카메라 가방', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '1b9uu79', related: null,
     hints: ['연관 단서 없이 풀립니다. 뒷벽 코르크 보드의 「알파벳 순서도」를 보세요.', '키보드 왼쪽의 QWE / ASD / ZXC 아홉 키를 3×3 점으로 보고, 화살표 순서대로 선을 그어 보세요. 줄마다 알파벳 한 글자가 그려집니다.'] },
-  { id: 'L3', no: 3, name: '오르골 상자', type: '대문자 6자리', mech: 'dial', set: AZ, len: 6, hash: '1r1uyme', related: null,
+  { id: 'L3', no: 3, reveal: 'TUVNT1JZ', name: '오르골 상자', type: '대문자 6자리', mech: 'dial', set: AZ, len: 6, hash: '1r1uyme', related: null,
     hints: ['연관 단서 없이 풀립니다. 왼쪽 책장의 「깜빡이는 디지털 액자」를 한 바퀴 끝까지 지켜보세요.', '빈 화면 사이에 글자 여섯 개가 한 번씩 아주 잠깐 나타납니다. 나온 순서 그대로는 단어가 아니니, 여섯 글자를 다시 배열하세요.'] },
-  { id: 'L4', no: 4, name: 'RESORT 체크인 단말기', type: '숫자 키패드', mech: 'keypad', set: DIGITS, hash: '1wps04o', related: 'island',
+  { id: 'L4', no: 4, reveal: 'MjAyNTA3Mjc=', name: 'RESORT 체크인 단말기', type: '숫자 키패드', mech: 'keypad', set: DIGITS, hash: '1wps04o', related: 'island',
     hints: ['연관 단서의 낯선 글자는 오른쪽 책상 노트북의 「구글 번역기」와 짝입니다.', '아랍 문자는 아랍어가 아니라 한국어를 소리 나는 대로 적은 것입니다. 번역기의 발음 표기로 읽으면 무엇을 몇 글자로 넣을지 알려 줍니다. 그 정보는 함께 걸린 링크 글에 있어요.'] },
-  { id: 'L5', no: 5, name: '빨간 우체통', type: '한글 키패드', mech: 'text', label: '한글로 입력', hash: 'loz1u7', related: 'thread',
+  { id: 'L5', no: 5, reveal: '66eI64uI65iQ', name: '빨간 우체통', type: '한글 키패드', mech: 'text', label: '한글로 입력', hash: 'loz1u7', related: 'thread',
     hints: ['연관 단서 「흩어진 두 실」은 왼쪽 책상의 「연날리기 시」와 짝입니다.', '시에 \'실\'이라는 글자가 두 번 나옵니다. 두 \'실\'을 자로 잇듯 직선으로 연결하고, 그 선이 두 실 사이에서 지나는 글자를 위에서부터 읽으세요.'] },
-  { id: 'L6', no: 6, name: '비밀 대화 창구', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: 'rqbkjb', related: 'calli',
+  { id: 'L6', no: 6, reveal: 'TkVBUg==', name: '비밀 대화 창구', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: 'rqbkjb', related: 'calli',
     hints: ['연관 단서 붓글씨는 뒤쪽 이젤의 「도화지」와 짝입니다.', '도화지 사진을 열어 크게 확대해 보세요. 아주 작은 알파벳 네 개가 숨어 있습니다. 네 글자를 다시 배열해 영어 단어를 만드세요.'] },
 ];
 

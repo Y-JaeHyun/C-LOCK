@@ -10,22 +10,22 @@ const { THREE, scene, TAU, DIGITS, AZ, M, Bm, bx, cy, mesh, grp, collide, rng, t
 
 /* ---------------------------------------------------------------- puzzle data */
 const LOCKS = [
-  { id: 'L1', no: 1, name: '소품 트렁크', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: '18nkuf7', related: null,
+  { id: 'L1', no: 1, reveal: 'SE9VU0U=', name: '소품 트렁크', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: '18nkuf7', related: null,
     hints: ['연관 단서가 없습니다. 무대 왼쪽 벽 칠판의 「이상한 기호」 하나로 풀립니다.',
       '칠판의 8과 5를 디지털 시계 숫자처럼 일곱 개의 획으로 떠올리세요. 괄호 속 획을 지우고 남은 모양을 알파벳으로 읽으면, 줄마다 한 글자씩 다섯 글자가 됩니다.'] },
-  { id: 'L2', no: 2, name: '분장실 화장대', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: 'yxcg7m', related: null,
+  { id: 'L2', no: 2, reveal: 'QUNUT1I=', name: '분장실 화장대', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: 'yxcg7m', related: null,
     hints: ['연관 단서가 없습니다. 무대 왼쪽 소품 책상 위 「물잔」 다섯 개로 풀립니다.',
       '컵 앞 글자를 놓인 순서대로 읽지 마세요. 물이 가장 적게 담긴 컵부터 가장 많이 담긴 컵까지, 물 높이 순서대로 글자를 읽으세요.'] },
-  { id: 'L3', no: 3, name: '조명 콘솔', type: '숫자 5자리', mech: 'dial', set: DIGITS, len: 5, hash: '1ftspcb', related: 'actsQ',
+  { id: 'L3', no: 3, reveal: 'NTQ1Mzk=', name: '조명 콘솔', type: '숫자 5자리', mech: 'dial', set: DIGITS, len: 5, hash: '1ftspcb', related: 'actsQ',
     hints: ['연관 단서 「콘솔 화면의 문제」는 무대 왼쪽 안쪽 이젤의 「무대의 막」과 짝입니다.',
       'n막의 값은 숫자 n을 영어로 썼을 때의 글자 수입니다(1막 → one → 3). "2+3막"처럼 숫자를 먼저 계산한 것은 그 막 하나의 값, "7막+4막"처럼 막끼리 더한 것은 두 값의 합입니다. 화면이 묻는 다섯 값을 차례대로 적으세요.'] },
-  { id: 'L4', no: 4, name: '팔로우 스포트라이트', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: 'ydwzu3', related: 'routes',
+  { id: 'L4', no: 4, reveal: 'Rk9DVVM=', name: '팔로우 스포트라이트', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: 'ydwzu3', related: 'routes',
     hints: ['연관 단서 「막별 동선」은 무대 바닥에 그려진 「무대 공간」(1~9번 3×3 칸)과 짝입니다.',
       '각 막의 동선을 1~9번 칸 위에 차례대로 선으로 이어 그려 보세요. 막마다 그려지는 모양이 알파벳 한 글자이고, 1막부터 5막까지 읽으면 됩니다.'] },
-  { id: 'L5', no: 5, name: '플라이 레일 잠금함', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: 'ob674b', related: 'calli',
+  { id: 'L5', no: 5, reveal: 'U0NFTkU=', name: '플라이 레일 잠금함', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: 'ob674b', related: 'calli',
     hints: ['연관 단서 「캘리그라피」는 무대 오른쪽 벽의 「알파벳 동그라미」와 짝입니다.',
       '"시작을 알리는 자리"는 1번 칸입니다. 거기서 출발해 시계 방향으로 같은 칸 수씩 건너뛰며 선을 이으면, 밤하늘에 뜨는 별 모양이 완성됩니다. 별의 꼭짓점을 지나는 순서대로 글자를 읽으세요.'] },
-  { id: 'L6', no: 6, name: '무대 중앙 의자 · 대본 상자', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: 'jtwfqs', related: null,
+  { id: 'L6', no: 6, reveal: 'RFJFQU0=', name: '무대 중앙 의자 · 대본 상자', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: 'jtwfqs', related: null,
     hints: ['연관 단서가 없습니다. 무대 오른쪽 안쪽에 길게 걸린 「??」 현수막을 보세요.',
       '글자가 세로로 길게 늘어나 있습니다. 핸드폰으로 사진을 찍어 화면을 눕힌 뒤, 아래쪽 끝에서 아주 낮고 비스듬한 각도로 바라보면 납작해진 글자가 읽힙니다.'] },
 ];

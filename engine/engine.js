@@ -850,12 +850,15 @@ $('#pinFold').addEventListener('click', () => { sfx.click(); const allFolded = p
 $('#pinClear').addEventListener('click', () => { sfx.click(); pins.slice().forEach(p => unpin(p.key)); });
 addEventListener('resize', () => { pins.forEach(p => keepIn(p.el)); pinBar(); });
 
+/* hints: 1단계 = the paired clue (L.hints[0]), 2단계 = how to read it (L.hints[1]), 3단계 = the answer (L.reveal).
+   L.reveal is base64 of the answer text (node tools/hash.mjs reveal …) so the plain answer is not greppable in the source. */
+const unreveal = b => { try { return new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0))); } catch (e) { return ''; } };
 function hintsPanel() {
   const left = HINT_LIMIT - state.hintsUsed;
-  openModal(`<div class="head"><span class="eyebrow">힌트</span><h2>남은 힌트 ${left} / ${HINT_LIMIT}</h2><span class="meta">자물쇠마다 2단계 힌트가 있습니다. 1단계는 짝이 되는 단서를, 2단계는 푸는 방법을 알려 주며, 한 번 열 때마다 1개를 씁니다.</span></div>
-    <div class="list">${LOCKS.map(L => { const lv = state.hint[L.id] || 0; return `<div class="hintrow"><div class="top"><span><b style="color:var(--gold);font-family:var(--f-mono)">${L.no}</b> · ${esc(L.type)} ${state.solved[L.id] ? '<span class="chip ok">열림</span>' : ''}</span>
-      <span class="hb"><button type="button" data-h="${L.id}" data-lv="1" ${lv >= 1 || left <= 0 ? 'disabled' : ''}>1단계</button><button type="button" data-h="${L.id}" data-lv="2" ${lv !== 1 || left <= 0 ? 'disabled' : ''}>2단계</button></span></div>
-      ${lv >= 1 ? `<p>${esc(L.hints[0])}</p>` : ''}${lv >= 2 ? `<p>${esc(L.hints[1])}</p>` : ''}</div>`; }).join('')}</div>`);
+  openModal(`<div class="head"><span class="eyebrow">힌트</span><h2>남은 힌트 ${left} / ${HINT_LIMIT}</h2><span class="meta">자물쇠마다 3단계 힌트가 있습니다. 1단계는 연관된 단서, 2단계는 풀이 해석, 3단계는 정답입니다. 한 단계를 열 때마다 1개를 씁니다.</span></div>
+    <div class="list">${LOCKS.map(L => { const lv = state.hint[L.id] || 0, max = L.reveal ? 3 : 2; return `<div class="hintrow"><div class="top"><span><b style="color:var(--gold);font-family:var(--f-mono)">${L.no}</b> · ${esc(L.type)} ${state.solved[L.id] ? '<span class="chip ok">열림</span>' : ''}</span>
+      <span class="hb">${[1, 2, 3].slice(0, max).map(n => `<button type="button" data-h="${L.id}" data-lv="${n}" ${lv !== n - 1 || left <= 0 ? 'disabled' : ''}>${n}단계</button>`).join('')}</span></div>
+      ${lv >= 1 ? `<p><span class="hl">연관 단서</span>${esc(L.hints[0])}</p>` : ''}${lv >= 2 ? `<p><span class="hl">풀이 해석</span>${esc(L.hints[1])}</p>` : ''}${lv >= 3 ? `<p class="ans"><span class="hl">정답</span><b>${esc(unreveal(L.reveal))}</b></p>` : ''}</div>`; }).join('')}</div>`);
   $('#sheet').querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => {
     if (state.hintsUsed >= HINT_LIMIT) return;
     state.hint[b.dataset.h] = +b.dataset.lv; state.hintsUsed++; sfx.click(); updateHUD(); hintsPanel();

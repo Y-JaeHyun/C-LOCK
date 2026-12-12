@@ -61,6 +61,7 @@
 1. `w1/`을 복사해 `wN/`을 만듭니다. `index.html`에서는 팔레트 토큰과 제목 폰트만 바꿉니다.
 2. `theme.js`에 이야기(prologue = 받은 테마 스토리 원문을 장면별로 나눔, epilogue = 다음 주와 이어지는 엔딩), 단서, 자물쇠, 컷신 위치, `build(api)`를 작성합니다. 시작 화면에는 스토리를 싣지 않습니다(필요하면 `introNote` 한 줄).
    - 정답은 `node tools/hash.mjs bs 정답 별칭…`으로 만든 해시로 넣습니다.
+   - 힌트는 3단계입니다. `hints[0]` 연관 단서, `hints[1]` 풀이 해석, `reveal` 정답 공개(화면에 보여 줄 문구를 `node tools/hash.mjs reveal '문구'`로 base64로 바꿔 넣음). 한 단계마다 힌트 1개를 씁니다(방 전체 5개).
 3. `backstage.html`의 `THEMES`에 카드를 추가하고, 메인 메뉴 `index.html`의 포스터 콜라주(`.bs .art`), "n개의 방" 문구, `탈출 n / N` 계산 범위도 함께 고칩니다.
 4. `#debug`로 끝까지 검증합니다. 절차는 [engine/README.md의 Testing](../engine/README.md#testing)에 있습니다.
    - 모든 자물쇠 → 컷신 → 출구 → `state.finished`까지 확인합니다.

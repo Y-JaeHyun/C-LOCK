@@ -7,17 +7,17 @@ const { THREE, scene, TAU, AZ, M, Bm, bx, cy, mesh, grp, collide, rng, tex, plan
 const esc = api.esc;
 const SURVIVE = [1, 3, 4, 6, 9, 11, 13, 15];
 const LOCKS = [
-  { id: 'L1', no: 1, name: '경품 뽑기 기계', type: '숫자 4자리', mech: 'dial', set: '0123456789', len: 4, hash: '1nt82kc', related: 'note',
+  { id: 'L1', no: 1, reveal: 'NTIyMA==', name: '경품 뽑기 기계', type: '숫자 4자리', mech: 'dial', set: '0123456789', len: 4, hash: '1nt82kc', related: 'note',
     hints: ['게임룸 칠판의 「게임 기록」과 짝입니다.', '5는 보, 0은 묵, 2는 찌. 가위바위보에서 이긴 쪽이 공격하고, 공격자가 상대와 같은 손을 내면 이깁니다. 빈칸 * ~ ****에 들어갈 손을 숫자로 적으세요.'] },
-  { id: 'L2', no: 2, name: '16릴 슬롯머신', type: '대문자 8자리', mech: 'dial', set: AZ, len: 8, hash: '6miq0n', related: 'slot',
+  { id: 'L2', no: 2, reveal: 'U1VSVklWT1I=', name: '16릴 슬롯머신', type: '대문자 8자리', mech: 'dial', set: AZ, len: 8, hash: '6miq0n', related: 'slot',
     hints: ['진열장 속 「러시안룰렛」 기록과 짝입니다.', '16글자를 1~16번에 하나씩 대응시키고, 찰칵(생존)한 번호의 글자만 남기세요.'] },
-  { id: 'L3', no: 3, name: '블랙잭 테이블 칩 트레이', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: 'vuqqz0', related: 'cards',
+  { id: 'L3', no: 3, reveal: 'QkxBQ0s=', name: '블랙잭 테이블 칩 트레이', type: '대문자 5자리', mech: 'dial', set: AZ, len: 5, hash: 'vuqqz0', related: 'cards',
     hints: ['벽에 걸린 「교집합」 그림과 짝입니다.', '두 플레이어가 모두 가진 카드만 고르고, 순서표의 순번(A=1 … K=13)을 알파벳 순번으로 바꾸세요.'] },
-  { id: 'L4', no: 4, name: '룰렛 테이블 칩 보관함', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '14tsp8e', related: 'calli',
+  { id: 'L4', no: 4, reveal: 'RElDRQ==', name: '룰렛 테이블 칩 보관함', type: '대문자 4자리', mech: 'dial', set: AZ, len: 4, hash: '14tsp8e', related: 'calli',
     hints: ['게임룸 문구판의 「알 수 없는 문구」와 짝입니다.', '하늘과 땅이 뒤바뀐다는 건 위아래로 뒤집는다는 뜻. 뒤집어도 모양이 그대로인 글자만 남기세요.'] },
-  { id: 'L5', no: 5, name: '홀덤 테이블 금고', type: '숫자 키패드', mech: 'keypad', set: '0123456789', hash: 'wmceji', related: 'holdem',
+  { id: 'L5', no: 5, reveal: 'NjQ1MzQz', name: '홀덤 테이블 금고', type: '숫자 키패드', mech: 'keypad', set: '0123456789', hash: 'wmceji', related: 'holdem',
     hints: ['출구 옆 「인디언 홀덤 규칙」 명판과 짝입니다.', '가려진 공유 카드에 1~10을 하나씩 넣어 보세요. 내가 이길 수 있는 내 카드가 딱 1개인 경우와 딱 2개인 경우가 하나씩 나옵니다.'] },
-  { id: 'L6', no: 6, name: '1등 경품 진열장', type: '대문자 키패드', mech: 'keypad', set: AZ, hash: '34q76d', related: null,
+  { id: 'L6', no: 6, reveal: 'UlVCWQ==', name: '1등 경품 진열장', type: '대문자 키패드', mech: 'keypad', set: AZ, hash: '34q76d', related: null,
     hints: ['연관 단서 없이 방 안 단서 하나로 풀립니다. 칵테일 테이블의 「질문지」를 보세요.', '단어를 소리 내어 읽어 보세요. Are는 R처럼 들립니다.'] },
 ];
 const CAPTIONS = {

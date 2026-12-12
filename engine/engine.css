@@ -183,6 +183,8 @@ button.item:hover { border-color: var(--gold); }
 .hintrow .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
 .hintrow p { margin: 0; font-size: 14px; line-height: 1.6; border-left: 2px solid var(--gold); padding-left: 10px; }
 .hintrow .hb { display: flex; gap: 6px; }
+.hintrow .hl { display: block; font-size: 11px; letter-spacing: .04em; color: var(--gold); margin-bottom: 2px; }
+.hintrow p.ans b { font-family: var(--f-mono); font-size: 16px; letter-spacing: .04em; }
 .hintrow .hb button { font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); }
 .hintrow .hb button:disabled { opacity: .4; cursor: default; }
 .empty { color: var(--muted); font-size: 14px; padding: 12px 0; }
