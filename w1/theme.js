@@ -105,10 +105,15 @@ function drawFlag(g, w, h) {
   g.fillStyle = '#c8102e'; g.beginPath(); g.arc(-R / 2, 0, R / 2, 0, TAU); g.fill();
   g.fillStyle = '#003478'; g.beginPath(); g.arc(R / 2, 0, R / 2, 0, TAU); g.fill();
   g.restore();
+  /* trigrams sit on the flag's diagonals, bars across the diagonal: 건 ☰ upper-left, 감 ☵ upper-right, 리 ☲ lower-left, 곤 ☷ lower-right.
+     Bar length = taegeuk radius, bar width = R/6, gap = R/12, first bar R/2 outside the circle. */
   g.fillStyle = '#111';
-  const tri = (a, pat) => { g.save(); g.translate(cx, cy0); g.rotate(a); for (let k = 0; k < 3; k++) { const y = -R * 1.55 - k * R * 0.22; if (pat[k]) g.fillRect(-R * 0.5, y, R, R * 0.14); else { g.fillRect(-R * 0.5, y, R * 0.45, R * 0.14); g.fillRect(R * 0.05, y, R * 0.45, R * 0.14); } } g.restore(); };
-  const a = Math.atan2(2, 3);
-  tri(-a, [1, 1, 1]); tri(Math.PI + -a, [0, 0, 0]); tri(a, [1, 0, 1]); tri(Math.PI + a, [0, 1, 0]);
+  const bw = R / 6, step = R / 4;
+  const tri = (a, pat) => { g.save(); g.translate(cx, cy0); g.rotate(a);
+    for (let k = 0; k < 3; k++) { const y = -R * 1.5 - bw - k * step; if (pat[k]) g.fillRect(-R / 2, y, R, bw); else { g.fillRect(-R / 2, y, R * 0.45, bw); g.fillRect(R * 0.05, y, R * 0.45, bw); } }
+    g.restore(); };
+  const d = Math.atan2(w, h);   /* angle from "up" to the upper-right corner */
+  tri(-d, [1, 1, 1]); tri(d, [0, 1, 0]); tri(Math.PI + d, [1, 0, 1]); tri(Math.PI - d, [0, 0, 0]);
 }
 function paperTex(seed, lines = 14, color = '#ece6d6') {
   return tex(256, 340, (g, w, h) => { const r = rng(seed); g.fillStyle = color; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(40,40,60,.55)'; for (let i = 0; i < lines; i++) g.fillRect(22, 30 + i * 21, 80 + r() * 130, 4); g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(0, 0, w, 12); });
