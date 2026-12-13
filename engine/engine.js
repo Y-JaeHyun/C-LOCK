@@ -510,10 +510,10 @@ function openPoster() {
   /* posterClue: this week the theme image is part of the puzzles (gold (i), a note, and it can be pinned like a clue) */
   if (T.posterClue) {
     const note = `<p class="posternote">${esc(typeof T.posterClue === 'string' ? T.posterClue : '이번 테마 이미지는 암호 풀이와 직접적인 관련이 있습니다.')}</p>`;
-    openModal(`<div class="head"><span class="eyebrow">테마 포스터 · 단서</span><h2>${esc(T.title)}</h2><span class="meta">${T.week}주차 · ${esc(T.tag)}</span>${pinButton('poster')}</div>${note}<img src="${esc(T.poster)}" alt="${esc(T.posterAlt || '')}" style="border-radius:8px;width:100%">`);
+    openModal(`<div class="head"><span class="eyebrow">테마 포스터 · 단서</span><h2>${esc(T.title)}</h2><span class="meta">${T.weekLabel || T.week + '주차'} · ${esc(T.tag)}</span>${pinButton('poster')}</div>${note}<img src="${esc(T.poster)}" alt="${esc(T.posterAlt || '')}" style="border-radius:8px;width:100%">`);
     wirePinButtons(true); return;
   }
-  openModal(`<div class="head"><span class="eyebrow">테마 포스터</span><h2>${esc(T.title)}</h2><span class="meta">${T.week}주차 · ${esc(T.tag)}</span></div><img src="${esc(T.poster)}" alt="${esc(T.posterAlt || '')}" style="border-radius:8px;width:100%">`);
+  openModal(`<div class="head"><span class="eyebrow">테마 포스터</span><h2>${esc(T.title)}</h2><span class="meta">${T.weekLabel || T.week + '주차'} · ${esc(T.tag)}</span></div><img src="${esc(T.poster)}" alt="${esc(T.posterAlt || '')}" style="border-radius:8px;width:100%">`);
 }
 
 /* lock UI */
@@ -1446,11 +1446,11 @@ function run(theme) {
   if (T.exposure) renderer.toneMappingExposure = T.exposure;
 
   document.title = T.docTitle || T.title;
-  $('#hudBrand').textContent = T.brand || T.title; $('#hudSub').textContent = `${T.week}주차 · ${T.tag}`;
+  $('#hudBrand').textContent = T.brand || T.title; $('#hudSub').textContent = `${T.weekLabel || T.week + '주차'} · ${T.tag}`;
   /* absolute, because a relative url() in a custom property resolves against engine.css, not the page */
   document.documentElement.style.setProperty('--poster', `url('${new URL(T.poster, location.href).href}')`);
   $('#introArt').setAttribute('aria-label', T.posterAlt || T.title);
-  $('#introEyebrow').textContent = `BACK STAGE · ${T.week}주차 테마`;
+  $('#introEyebrow').textContent = `BACK STAGE · ${T.weekLabel || T.week + '주차'} 테마`;
   $('#introTitle').innerHTML = T.titleHTML || esc(T.title);
   $('#introTag').textContent = T.tag;
   /* the story is told by the pixel-art prologue; the intro screen keeps only an optional note */
@@ -1482,10 +1482,17 @@ function run(theme) {
     camera.position.set(player.x, player.eye, player.z);
     requestAnimationFrame(loop);
     const sb = $('#startBtn'); sb.disabled = false; sb.textContent = '입장하기';
+    /* T.weekLabel replaces 'N주차' (the final room says 최종장). T.requires: theme ids whose clear record must exist first (the final room). #debug skips the gate. */
+    const missing = (T.requires || []).filter(id => { try { return !localStorage.getItem('bs-record-' + id); } catch (e) { return false; } });
+    if (missing.length && location.hash !== '#debug') {
+      sb.disabled = true; sb.textContent = '아직 잠겨 있습니다';
+      $('#introText').insertAdjacentHTML('beforeend', `<p class="gate">${esc(T.requiresNote || '앞선 방을 모두 탈출해야 열립니다.')}<br>남은 방: ${missing.map(id => esc(id.replace(/^w/, '') + '주차')).join(' · ')}</p><p><a class="gatelink" href="../backstage.html">← 테마 선택으로</a></p>`);
+      return;
+    }
     sb.addEventListener('click', () => {
       audio(); sfx.click(); pickVoice();
       $('#intro').hidden = true;
-      runStory(T.prologue, { chapter: `BACK STAGE · ${T.week}주차`, onDone: beginGame });
+      runStory(T.prologue, { chapter: `BACK STAGE · ${T.weekLabel || T.week + '주차'}`, onDone: beginGame });
     });
   })();
   function beginGame() {

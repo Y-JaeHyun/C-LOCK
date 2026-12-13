@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TIME PRIZON</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Cinzel:wght@600;700;900&family=Gaegu:wght@400;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;600&family=JetBrains+Mono:wght@700;800&family=Nanum+Myeongjo:wght@700&display=swap">
+<link rel="stylesheet" href="../engine/engine.css">
+<style>
+/* TIME PRIZON (최종장): an iron tower of the mind — cold steel, candle light, a red stage curtain */
+:root { --ink: #08090c; --panel: #101218; --panel-2: #181b24; --line: #3a3f4c; --gold: #d8b26a; --neon: #e9d6a8; --muted: #9aa0ae; --cream: #ece6d8; }
+.screen h1 { font-family: 'Cinzel', serif; font-weight: 900; color: #e6e2d8; letter-spacing: .1em; text-shadow: 0 0 26px rgba(200,210,230,.35); font-size: clamp(38px, 6.4vw, 78px); }
+.screen h1 em { color: #d8b26a; font-style: normal; }
+.brand { font-family: 'Cinzel', serif; font-weight: 700; font-size: 16px; letter-spacing: .1em; }
+#sStats .grade { font-family: 'Cinzel', serif; }
+
+/* L2 related: the iron tile rack (tap a plate to flip it away) */
+.tp { position: relative; overflow: hidden; border-radius: 12px; padding: 48px 10px 22px; background: radial-gradient(ellipse at 50% 85%, #2a1414 0%, #0c0d12 60%); }
+.tp .bars { position: absolute; inset: 0; display: flex; justify-content: space-around; pointer-events: none; opacity: .32; transition: transform 1.2s ease, opacity 1.2s; }
+.tp .bars i { width: 10px; background: linear-gradient(90deg, #18181c, #5a5a62, #18181c); }
+.tp.open .bars { transform: scaleX(1.6); opacity: 0; }
+.tp .rows { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.tp .row { display: flex; gap: 8px; }
+.tp button.pl { width: clamp(38px, 9vw, 58px); height: clamp(50px, 12vw, 74px); border-radius: 10px; border: 1px solid #4a5060; background: linear-gradient(160deg, #2c313c, #15181f); color: #eef0f4;
+  font: 800 clamp(20px, 5vw, 30px) 'JetBrains Mono', 'IBM Plex Mono', monospace; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 10px rgba(0,0,0,.5); cursor: pointer; transition: transform .25s; }
+.tp button.pl.off { color: transparent; background: repeating-linear-gradient(135deg, #1a1d24 0 6px, #23262e 6px 12px); box-shadow: inset 0 0 0 1px #2a2e38; transform: rotateY(180deg); }
+.tp .ctl { position: absolute; top: 8px; right: 8px; }
+.tp .ctl button { background: #151821; border: 1px solid #3a3f4c; color: #aab; border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; }
+.tp .code { display: none; margin: 18px auto 0; width: max-content; padding: 10px 26px; border-radius: 14px; background: rgba(6,60,40,.6); border: 1px solid rgba(16,185,129,.5);
+  box-shadow: 0 0 30px rgba(16,185,129,.35); font: 800 clamp(26px, 6vw, 40px) 'JetBrains Mono', monospace; letter-spacing: .25em; padding-left: calc(26px + .25em); color: #6ee7b7; }
+.tp.open .code { display: block; }
+.tp .tip { text-align: center; color: #8a90a0; font-size: 12px; margin-top: 14px; }
+</style>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="../engine/engine.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>

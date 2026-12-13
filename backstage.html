@@ -5,7 +5,7 @@
 <title>Back Stage</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Cinzel:wght@700;900&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
 /* Theme select: a dark backstage wall with six "rooms" in series order. Only playable rooms are links. */
 :root {
@@ -73,6 +73,17 @@ a.room:hover, a.room:focus-visible { transform: translateY(-3px); border-color: 
 .foot .go { font-weight: 600; color: var(--gold); }
 .room.locked .foot .go { color: var(--muted); font-weight: 400; }
 
+/* 최종장: one wide card under the nine rooms */
+.grid li.final { grid-column: 1 / -1; }
+.room.final { flex-direction: row; border-color: #4a4f5c; background: linear-gradient(120deg, #101218, #1a1410); }
+.room.final .thumb { flex: 0 0 42%; aspect-ratio: auto; min-height: 260px; }
+.room.final .thumb img { object-position: center 30%; }
+.room.final .body { padding: 22px 24px; }
+.room.final h2.en { font-family: 'Cinzel', var(--f-display); font-weight: 900; font-size: 30px; letter-spacing: .1em; color: #ece6d8; }
+.room.final .wk { color: #e6d3a8; border-color: #6a5a3a; }
+.room.final .need { font-size: 13px; color: var(--gold); }
+@media (max-width: 760px) { .room.final { flex-direction: column; } .room.final .thumb { min-height: 0; aspect-ratio: 16 / 10; } }
+
 footer { margin-top: 40px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; }
 footer kbd { font-family: var(--f-mono); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
 
@@ -89,12 +100,12 @@ footer kbd { font-family: var(--f-mono); color: var(--text); border: 1px solid v
 <div class="wrap">
   <header>
     <div>
-      <div class="eyebrow"><a class="home" href="index.html">← 메인 메뉴</a> · BACK STAGE · 방탈출 시리즈</div>
+      <div class="eyebrow"><a class="home" href="index.html">← 메인 메뉴</a> · TIME PRIZON · BACK STAGE 방탈출 시리즈</div>
       <h1>BACK STAGE</h1>
-      <p class="lede">지나온 시간 속으로 들어가는 아홉 개의 방. 방마다 자물쇠가 여섯 개, 제한 시간은 60분입니다. 흩어진 단서를 모아 문을 열고 다음 기억으로 넘어가세요.</p>
+      <p class="lede">지나온 시간 속으로 들어가는 아홉 개의 방과 최종장. 방마다 자물쇠가 여섯 개, 제한 시간은 60분입니다. 아홉 개의 방을 모두 탈출하면 최종장 TIME PRIZON이 열립니다.</p>
     </div>
     <div class="progress" aria-label="탈출한 방 수">
-      <b id="clearN">0 / 9</b>
+      <b id="clearN">0 / 10</b>
       <div class="pips" id="pips"></div>
       <span>탈출한 방</span>
     </div>
@@ -142,6 +153,9 @@ const THEMES = [
   { wk: 9, title: 'T-GATE', sub: '출발지이자 도착지', href: 'w9/index.html', poster: 'w9/assets/poster.webp', pos: 'center 40%',
     story: '교실과 술집, 책상 앞에서 수없이 엎어졌던 시간들까지 전부 지나왔다. 서툴렀던 시간들까지 모두 나였다는 것을 받아들이고, 이제 내 발로 문을 연다.',
     locks: ['대문자 5', '대문자 4', '숫자 4', '한글 5', '숫자 키패드', '기타 장치'] },
+  { wk: 10, final: true, title: 'TIME PRIZON', sub: '최종장 · 내가 만든 내면의 감옥', href: 'w10/index.html', poster: 'w10/assets/poster.webp', pos: 'center 30%',
+    story: '혹평, 무관, 낙방. 나는 패배자인가? 외부(1F)에서 심연(-3F)까지, 마음의 여정을 돌아본다. 내가 만든 내면의 감옥 TIME PRIZON을 떠나, 다시 시작하자.',
+    locks: ['한글 7', '대문자 5', '한글 4', '대문자 4', '대문자 6', '방향'] },
 ];
 
 function record(wk) {
@@ -152,24 +166,26 @@ const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60
 /* ---------- render cards */
 const grid = document.getElementById('grid');
 let cleared = 0;
+const allNine = THEMES.filter(t => !t.final).every(t => record(t.wk));
 for (const t of THEMES) {
-  const rec = record(t.wk), playable = !!t.href;
+  const rec = record(t.wk), playable = !!t.href && (!t.final || allNine);
   if (rec) cleared++;
-  const li = document.createElement('li');
+  const li = document.createElement('li'); if (t.final) li.className = 'final';
   const el = document.createElement(playable ? 'a' : 'article');
-  el.className = `room ${playable ? '' : 'locked'}`;
-  if (playable) { el.href = t.href; el.setAttribute('aria-label', `${t.wk}주차 ${t.title} 플레이`); }
+  el.className = `room ${playable ? '' : 'locked'} ${t.final ? 'final' : ''}`;
+  const wkName = t.final ? '최종장' : `${t.wk}주차`;
+  if (playable) { el.href = t.href; el.setAttribute('aria-label', `${wkName} ${t.title} 플레이`); }
   else el.setAttribute('aria-disabled', 'true');
-  const pill = rec ? ['clear', '탈출 성공'] : playable ? ['play', '플레이'] : ['', '준비 중'];
+  const pill = rec ? ['clear', '탈출 성공'] : playable ? ['play', '플레이'] : t.final ? ['wip', '🔒 잠김'] : ['', '준비 중'];
   el.innerHTML = `
-    <div class="thumb"><span class="wk">${t.wk}주차</span><span class="pill ${pill[0]}">${pill[1]}</span>
+    <div class="thumb"><span class="wk">${wkName}</span><span class="pill ${pill[0]}">${pill[1]}</span>
       <img src="${t.poster}" alt="${t.title} 테마 이미지" loading="lazy" style="object-position:${t.pos || 'center'}"></div>
     <div class="body">
       <h2 class="en">${t.title}<small>${t.sub}</small></h2>
-      <p>${t.story}</p>
+      <p>${t.story}</p>${t.final && !allNine ? `<p class="need">1~9주차 방을 모두 탈출하면 열립니다 (${THEMES.filter(x => !x.final && record(x.wk)).length} / 9)</p>` : ''}
       <div class="chips" aria-label="자물쇠 구성">${t.locks.map(l => `<span>${l}</span>`).join('')}</div>
       <div class="foot">
-        ${rec ? `<span class="rec">최고 ${fmt(rec.time)} · ${rec.grade}</span>` : `<span class="rec none">${playable ? '아직 기록 없음' : '곧 열립니다'}</span>`}
+        ${rec ? `<span class="rec">최고 ${fmt(rec.time)} · ${rec.grade}</span>` : `<span class="rec none">${playable ? '아직 기록 없음' : t.final ? '잠김' : '곧 열립니다'}</span>`}
         <span class="go">${playable ? (rec ? '다시 도전 →' : '입장 →') : '잠김'}</span>
       </div>
     </div>`;

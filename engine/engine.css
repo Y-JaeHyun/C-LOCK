@@ -323,3 +323,7 @@ body.cut #pins, #story:not([hidden]) ~ #pins { display: none; }
 
 /* posterClue: the theme image is a clue this week */
 .posternote { margin: 0 0 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--gold); color: var(--gold); background: rgba(232,182,76,.08); font-size: 13.5px; }
+
+/* final-room gate on the intro screen */
+#introText .gate { color: var(--gold); font-weight: 600; }
+#introText .gatelink { color: var(--muted); }

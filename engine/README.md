@@ -25,6 +25,8 @@ After the last lock the spark flies to the exit door. Door → walk out → fire
 | `title`, `titleHTML`, `tag`, `docTitle`, `brand` | Names. `titleHTML` may use `<em>` for the second colour line. |
 | `poster`, `posterAlt` | `'assets/poster.webp'`. |
 | `posterClue` | Optional. `true` (or a note string) when the theme image is part of the puzzles: the poster's (i) turns clue-gold, its sheet shows the note and it can be pinned (key `'poster'`). |
+| `requires`, `requiresNote` | Theme ids (e.g. `['w1', …, 'w9']`) whose clear record must exist before the start button opens; the note explains why. `#debug` skips it. |
+| `weekLabel` | Replaces "N주차" in the intro, HUD and poster sheet (the final room uses `'최종장'`). |
 | `introNote` | Optional one-line note on the intro screen. The theme story itself is not shown there: it is the `prologue` captions (the user's theme story text, split over the scenes). |
 | `prologue`, `epilogue` | Pixel-art story lines. Prologue = the theme story as given; epilogue = the room's ending, written to lead into the next week's room (see docs/BACKSTAGE.md, 이야기 흐름). |
 | `fonts`, `fontSample` | Extra fonts to preload before canvas textures draw (e.g. `'700 32px Gaegu'`), and the text they must cover. |

@@ -2,10 +2,10 @@
 <html lang="ko">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta charset="utf-8">
-<title>C-LOCK</title>
+<title>TIME PRIZON · C-LOCK</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Cinzel:wght@700;900&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
 /* Main menu: pick a game. Left = BACK STAGE (warm backstage gold), right = STAGE 90 (quiz-show cyan/pink). */
 :root {
@@ -24,6 +24,11 @@ header { margin-bottom: 30px; }
 .eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .18em; color: var(--muted); }
 h1 { margin: 6px 0 6px; font-family: var(--f-display); font-weight: 400; font-size: clamp(36px, 6vw, 64px); line-height: 1; }
 header p { margin: 0; color: var(--muted); }
+/* the series title */
+.tp-mark { margin: 4px 0 2px; font-family: 'Cinzel', serif; font-weight: 900; font-size: clamp(40px, 8.5vw, 92px); line-height: 1; letter-spacing: .08em;
+  background: linear-gradient(180deg, #f2efe8 0%, #b8b6b0 55%, #7a7872 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 0 30px rgba(200,210,230,.12); }
+.tp-mark span { color: transparent; }
+header h1.sub { font-size: clamp(22px, 3.4vw, 32px); margin: 8px 0 4px; }
 
 .games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .game { position: relative; display: flex; flex-direction: column; min-height: 460px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); text-decoration: none; color: inherit; isolation: isolate; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
@@ -73,22 +78,23 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; }
 <div class="wrap">
   <header>
     <div class="eyebrow">C-LOCK · 게임 선택</div>
-    <h1>어떤 무대로 갈까요?</h1>
+    <div class="tp-mark" role="img" aria-label="TIME PRIZON">TIME PRIZON</div>
+    <h1 class="sub">어떤 무대로 갈까요?</h1>
     <p>기록은 이 브라우저에만 저장됩니다.</p>
   </header>
 
   <div class="games">
     <a class="game bs" href="backstage.html" aria-label="BACK STAGE 방탈출 시리즈로 이동">
       <div class="art" aria-hidden="true">
-        <img class="new" src="w9/assets/poster.webp" alt="">
+        <img class="new" src="w10/assets/poster.webp" alt="">
         <img src="w1/assets/poster.webp" alt=""><img src="w2/assets/poster.webp" alt=""><img src="w3/assets/poster.webp" alt="">
-        <img src="w4/assets/poster.jpg" alt=""><img src="w5/assets/poster.webp" alt=""><img src="w6/assets/poster.webp" alt="" style="object-position:center 22%"><img src="w7/assets/poster.webp" alt=""><img src="w8/assets/poster.webp" alt="">
+        <img src="w4/assets/poster.jpg" alt=""><img src="w5/assets/poster.webp" alt=""><img src="w6/assets/poster.webp" alt="" style="object-position:center 22%"><img src="w7/assets/poster.webp" alt=""><img src="w9/assets/poster.webp" alt="" style="object-position:center 40%">
       </div>
       <div class="in">
         <h2>BACK STAGE</h2>
-        <p>지나온 시간 속으로 들어가는 아홉 개의 방. 흩어진 단서를 모아 자물쇠 여섯 개를 열고 탈출하세요.</p>
-        <div class="meta"><span>1인칭 방탈출</span><span>9개 테마</span><span>테마당 60분</span></div>
-        <div class="cta"><span class="rec" id="bsRec">탈출 0 / 9</span><b>테마 고르기 →</b></div>
+        <p>지나온 시간 속으로 들어가는 아홉 개의 방, 그리고 최종장 TIME PRIZON. 흩어진 단서를 모아 자물쇠 여섯 개를 열고 탈출하세요.</p>
+        <div class="meta"><span>1인칭 방탈출</span><span>9개 테마 + 최종장</span><span>테마당 60분</span></div>
+        <div class="cta"><span class="rec" id="bsRec">탈출 0 / 10</span><b>테마 고르기 →</b></div>
       </div>
     </a>
 
@@ -110,8 +116,8 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; }
 (() => {
   'use strict';
   let n = 0;
-  for (let w = 1; w <= 9; w++) { try { if (localStorage.getItem('bs-record-w' + w)) n++; } catch (e) { /* storage blocked */ } }
-  document.getElementById('bsRec').textContent = `탈출 ${n} / 9`;
+  for (let w = 1; w <= 10; w++) { try { if (localStorage.getItem('bs-record-w' + w)) n++; } catch (e) { /* storage blocked */ } }
+  document.getElementById('bsRec').textContent = `탈출 ${n} / 10`;
   let s = null;
   try { s = JSON.parse(localStorage.getItem('s90-save-v1') || 'null'); } catch (e) { /* storage blocked */ }
   if (s) {
