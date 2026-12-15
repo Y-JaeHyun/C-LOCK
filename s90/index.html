@@ -146,7 +146,23 @@ h1, h2, h3 { margin: 0; }
 .cond { font-size: clamp(20px, 4.5vw, 30px); justify-content: flex-start; width: fit-content; margin: 10px auto 0; }
 .cond span { font-size: .8em; color: var(--muted); }
 .dot { display: inline-block; width: 1.25em; height: 1.25em; border-radius: 50%; }
-.dot.r { background: #e0303f; } .dot.y { background: #ffcb59; } .dot.g { background: #7ab35a; }
+.dot.r { background: #e0303f; } .dot.y { background: #ffcb59; } .dot.g { background: #7ab35a; } .dot.b { background: #58aef0; }
+/* 최종장 */
+.fin-list { text-align: left; width: fit-content; max-width: 100%; margin: 12px auto 0; padding-left: 1.6em; font-size: 18px; }
+.fin-eq { margin: 12px auto 0; width: fit-content; max-width: 100%; font-size: clamp(18px, 4.4vw, 24px); font-weight: 600; line-height: 1.6; }
+.fin-eq p { margin: 2px 0; } .fin-eq .dot { vertical-align: -0.2em; margin: 0 1px; }
+.fin-eq.left { text-align: left; } .fin-eq.mono { font-family: var(--f-mono); font-size: clamp(22px, 6vw, 30px); }
+.fin-eq.cho-list { text-align: left; font-size: clamp(22px, 6vw, 30px); letter-spacing: .06em; color: var(--gold); }
+.fin-red { color: #ff6b6b; }
+.fin-long { font-size: 17px; line-height: 1.75; text-align: left; word-break: keep-all; }
+.fin-bingo, .fin-knight { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; width: min(300px, 100%); margin: 12px auto 0; }
+.fin-bingo span, .fin-knight span { aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg-2); font-family: var(--f-mono); font-size: clamp(15px, 4vw, 19px); font-weight: 700; }
+.fin-knight { width: min(240px, 100%); } .fin-knight span { font-family: var(--f-body); }
+.fin-img { display: block; width: 100%; height: auto; border-radius: 10px; margin-top: 12px; }
+.fin-gate { margin-top: 18px; padding: 16px; border: 1px solid var(--gold); border-radius: 14px; background: rgba(255,201,74,.07); text-align: center; }
+.fin-rules { padding-left: 1.2em; } .fin-rules li { margin: 6px 0; }
+.fin-tt { overflow-x: auto; margin-top: 10px; }
+.reveal.ok { border-color: var(--cyan); }
 .cho { font-family: var(--f-disp); font-size: clamp(64px, 18vw, 120px); letter-spacing: .14em; color: var(--gold); line-height: 1.1; margin-top: 8px; }
 .cho.long { font-size: clamp(34px, 9.5vw, 72px); letter-spacing: .06em; word-break: keep-all; }
 .answer { display: flex; gap: 10px; margin-top: 22px; }
@@ -566,6 +582,7 @@ h1, h2, h3 { margin: 0; }
 <script src="stage7.js"></script>
 <script src="stage8.js"></script>
 <script src="stage9.js"></script>
+<script src="final.js"></script>
 <script src="s90.js"></script>
 </body>
 </html>

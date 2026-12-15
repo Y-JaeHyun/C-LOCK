@@ -12,14 +12,14 @@
 |---|---|---|---|
 | 메인 메뉴 | `index.html` | 시리즈 제목 TIME PRIZON. 두 게임 중 하나를 고르는 허브. 각 게임의 진행 기록(localStorage)을 보여 줌 | — |
 | **BACK STAGE** | `backstage.html`, `engine/`, `w1`~`w10/` | three.js 1인칭 방탈출. 주차마다 방 하나, 자물쇠 6개. `w10`은 최종장(1~9주차 클리어 후 열림) | [docs/BACKSTAGE.md](docs/BACKSTAGE.md), [engine/README.md](engine/README.md) |
-| **STAGE 90** | `s90/` | 9단계 × 10스테이지 서바이벌 퀴즈. 단계별 문제는 `s90/stageN.js` | [docs/STAGE90.md](docs/STAGE90.md) |
+| **STAGE 90** | `s90/` | 9단계 × 10스테이지 서바이벌 퀴즈. 단계별 문제는 `s90/stageN.js`, 최종장(9테마 × 4회차, 9단계를 HP 남기고 완주하면 열림)은 `s90/final.js` | [docs/STAGE90.md](docs/STAGE90.md) |
 
 ```
 index.html          메인 메뉴 (doctype 포함. 아티팩트에도 이 파일을 그대로 올림)
 backstage.html      Back Stage 테마 선택
 engine/             Back Stage 공용 엔진 (engine.js, engine.css, README.md = 테마 계약)
 w1/ … w10/          방 하나 = index.html + theme.js + assets/
-s90/                Stage 90 (index.html, s90.js 엔진, stage1~9.js 문제, assets/)
+s90/                Stage 90 (index.html, s90.js 엔진, stage1~9.js 문제, final.js 최종장, assets/)
 tools/              hash.mjs(정답 해시), kodict.py(국어사전 표제어 추출), words.py(단어 목록 생성)
 docs/               게임별 상세 문서
 ```

@@ -135,7 +135,7 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; }
   try { s = JSON.parse(localStorage.getItem('s90-save-v1') || 'null'); } catch (e) { /* storage blocked */ }
   if (s) {
     const lv = `${s.level > 0 ? '+' : ''}${s.level}`;
-    document.getElementById('s90Rec').textContent = s.out ? `퇴장 · Level ${lv}` : `${s.stage}단계 · Level ${lv} · HP ${s.hp}`;
+    document.getElementById('s90Rec').textContent = s.out ? `퇴장 · Level ${lv}` : s.phase === 'ending' ? `최종장 완주 · 최종 Level ${lv}` : s.stage > 9 ? `최종장 ${s.stage - 9}회차 · Level ${lv}` : s.phase === 'final' || s.phase === 'finIntro' ? `90 Stage 완주 · Level ${lv} · 최종장 도전 가능` : `${s.stage}단계 · Level ${lv} · HP ${s.hp}`;
     document.getElementById('s90Go').textContent = '이어하기 →';
   }
 })();
